@@ -50,15 +50,19 @@ function restaurantDetails(){
     <p>Buy the same item six times to earn one more on us. Show your member QR at the counter to collect stamps or claim your reward.</p>
     <footer class="developer-credit">Developed by <a href="https://obliquecode.com" target="_blank" rel="noopener noreferrer">Oblique Code</a></footer>`);
 }
-function settings(){
-  panel('Settings','TABLE CLUB / PREFERENCES',`
-    <p>Changes are saved on this device as you go.</p>
+function profilePage(totals){
+  return `<main class="member-profile"><h1 tabindex="-1">My profile</h1>
+    <section class="member-identity"><span class="member-avatar" aria-hidden="true">${I('user-round')}</span><div><small>TABLE CLUB MEMBERSHIP</small><h2>${live?'Café member':'Guest member'}</h2><p>${state.id?'Member ID · '+state.id.slice(0,8).toUpperCase():'Wallet unavailable'}</p></div></section>
+    <div class="member-stats"><div><strong>${state.id?totals.stamps:'—'}</strong>Stamps</div><div><strong>${state.id?totals.rewards:'—'}</strong>Rewards ready</div></div>
+    <h2>Preferences</h2><p>Saved on this device.</p>
     <div class="pref-group"><label><span><strong>Reduce motion</strong><em>Skip app animations on this device.</em></span><input type="checkbox" role="switch" data-pref="reduceMotion" ${enabled('reduceMotion')?'checked':''}></label>
     ${Capacitor.getPlatform()==='android'?`<label><span><strong>Touch feedback</strong><em>Feel a tick when refresh is ready and feedback when actions finish.</em></span><input type="checkbox" role="switch" data-pref="haptics" ${localStorage.getItem(prefKey('haptics'))!=='off'?'checked':''}></label>`:''}
     <label><span><strong>Hide unread badge</strong><em>Hide the number on the bell. Phone alerts stay the same.</em></span><input type="checkbox" role="switch" data-pref="hideBadge" ${enabled('hideBadge')?'checked':''}></label></div>
     <details class="stamp-guide"><summary>How stamps work</summary><p>Show your QR at the counter. Each paid item earns a stamp on its own card. Collect six stamps to claim one more of that item.</p></details>
-    <small>MEMBERSHIP</small><p>${!state.id?'Wallet offline':live?'Member wallet':'Guest wallet · preview balance'}${state.id?' · '+state.id.slice(0,8).toUpperCase():''}</p>`);
-  modal.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
+    </main>`;
+}
+function bindPreferences(){
+  app.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
     localStorage.setItem(prefKey(input.dataset.pref),input.checked?'on':'off');applyMotion();
     const bell=app.querySelector('.inbox');bell.innerHTML=bellContent();bell.setAttribute('aria-label',bellLabel());
   });
@@ -214,19 +218,22 @@ function render(){
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
- app.innerHTML=`<header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="User settings" aria-haspopup="dialog">${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span>
- <main class="${dash?'dashboard':'rewards'}"><h1>${dash?greeting():'My rewards'}</h1><p class="intro">${!state.id?'':dash?(totals.rewards ? (live?'A treat is ready for you. Show your QR to claim it.':'Your sample reward is ready. Take a look in Rewards.') : 'Stopping by today? Show your QR to collect a stamp.'):ready?(live?'Show your QR to staff to claim a free item.':'These preview rewards can’t be redeemed at the counter.'):'Earn a free item with six purchases on the same card.'}</p>
+ app.innerHTML=`<header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="My profile" ${screen==='profile'?'aria-current="page"':''}>${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span>
+ ${screen==='profile'?profilePage(totals):`<main class="${dash?'dashboard':'rewards'}"><h1>${dash?greeting():'My rewards'}</h1><p class="intro">${!state.id?'':dash?(totals.rewards ? (live?'A treat is ready for you. Show your QR to claim it.':'Your sample reward is ready. Take a look in Rewards.') : 'Stopping by today? Show your QR to collect a stamp.'):ready?(live?'Show your QR to staff to claim a free item.':'These preview rewards can’t be redeemed at the counter.'):'Earn a free item with six purchases on the same card.'}</p>
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
  ${dash&&state.id?`<section class="wallet-summary" aria-label="Wallet balance"><div class="stamp-total"><span>${I('stamp')} Stamp balance</span><strong>${totals.stamps}</strong></div><div class="wallet-metrics"><button type="button" data-summary="ready"><span>${I('gift')}<b>${totals.rewards}</b>${I('arrow-right')}</span>Rewards ready</button><button type="button" data-summary="progress"><span>${I('wallet-cards')}<b>${totals.collecting}</b>${I('arrow-right')}</span>In progress</button></div></section>`:''}
  ${dash?'<section class="cafe-order" aria-label="Café ordering"></section>':''}
  <div class="collection"><h2>${dash?'Stamp cards':'Ready to claim'}</h2>${dash?`<div class="filters" role="group" aria-label="Filter stamp cards">${options.map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}" ${!state.id&&f!=='All cards'?'disabled':''} ${f==='Reward ready'?`aria-label="Reward ready${state.id?`: ${ready} cards`:''}"`:''}><span>${f==='Reward ready'?'Ready':f}</span>${f==='Reward ready'?`<b aria-hidden="true">${state.id?ready:'—'}</b>`:''}</button>`).join('')}</div>`:''}</div>
  ${dash&&state.id&&totals.stamps===0?'<p class="empty-cards">Your cards are ready. Show your QR with your first eligible purchase to start collecting stamps.</p>':''}
- <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="refresh-row"><button id="refresh-wallet" ${loading?'disabled':''}>Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`;
+ <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="refresh-row"><button id="refresh-wallet" ${loading?'disabled':''}>Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`}`;
  mountOrdering(app.querySelector('.cafe-order'));
  app.querySelector('.brand').onclick=restaurantDetails;
  prepareDiningRoom(app.querySelector('.cafe-divider > svg'));
  updateDock();
+ app.querySelector('.inbox').onclick=openInbox;
+ app.querySelector('.profile').onclick=()=>{if(screen!=='profile'){visit('profile');app.querySelector('h1').focus({preventScroll:true})}};
+ if(screen==='profile'){bindPreferences();return}
  app.querySelector('[data-summary="ready"]')?.addEventListener('click',()=>visit('rewards','Reward ready'));
  app.querySelector('[data-summary="progress"]')?.addEventListener('click',()=>{
    const tab=app.querySelector('[data-filter="In progress"]');
@@ -244,12 +251,10 @@ function render(){
      refreshing=false;
      const current=app.querySelector('.pull-cue');current.hidden=true;delete current.dataset.spinning;
    }
-   app.querySelector('#refresh-status').textContent=state.id?'Wallet refreshed.':'Unable to refresh. Check your connection.';
+   const status=app.querySelector('#refresh-status');if(status)status.textContent=state.id?'Wallet refreshed.':'Unable to refresh. Check your connection.';
  };
  app.querySelector('#refresh-wallet').onclick=refresh;
  bindPull(app.querySelector('main'),app.querySelector('.pull-cue'),refresh,()=>pulse('tick'),()=>loading||refreshing);
- app.querySelector('.inbox').onclick=openInbox;
- app.querySelector('.profile').onclick=settings;
  app.querySelector('#retry')?.addEventListener('click',boot);
  const grid=app.querySelector('.grid');
  grid.onclick=e=>{if(e.target.closest('[data-browse]'))return visit('dashboard');const card=e.target.closest('[data-id]');if(card)detail(+card.dataset.id)};
