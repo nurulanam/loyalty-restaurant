@@ -1,4 +1,4 @@
 export {progress} from "./progress.mjs";
 export const items=[['House Cappuccino','Coffee','coffee'],['Butter Croissant','Bakery','croissant'],['Iced Matcha','Tea','leaf']];
-export const live=!!import.meta.env.VITE_SUPABASE_URL;
+export const live=import.meta.env.MODE !== 'usb' && !!import.meta.env.VITE_SUPABASE_URL;
 export async function load(){if(!live){let id=localStorage.member||(localStorage.member=crypto.randomUUID());return {id,counts:[4,2,6]}}const {createClient}=await import('@supabase/supabase-js');const db=createClient(import.meta.env.VITE_SUPABASE_URL,import.meta.env.VITE_SUPABASE_KEY);let {data,error}=await db.auth.getSession();if(error)throw error;let user=data.session?.user;if(!user){const r=await db.auth.signInAnonymously();if(r.error)throw r.error;user=r.data.user}const r=await db.from('loyalty_balance').select('item,stamps').eq('member',user.id);if(r.error)throw r.error;return {id:user.id,counts:items.map((_,i)=>r.data.find(x=>x.item===i)?.stamps??0)}}

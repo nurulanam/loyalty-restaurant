@@ -5,6 +5,7 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "cafe.tableclub.wallet"
+        manifestPlaceholders = [walletLabel: "@string/app_name"]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -17,6 +18,13 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (project.hasProperty("usbPractice")) {
+                applicationIdSuffix ".practice"
+                resValue "string", "practice_app_name", "Table Club Practice"
+                manifestPlaceholders = [walletLabel: "@string/practice_app_name"]
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

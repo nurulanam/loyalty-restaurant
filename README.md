@@ -2,6 +2,15 @@
 
 Android café loyalty wallet. Every six paid purchases on **one item’s card** earn another of that item. No camera, ordering, ads, or invitation permissions.
 
+## First device test: Ubuntu + USB
+
+1. Install Node 22, JDK 21, Android SDK Platform 35 and Build Tools 35.0.0 (Android Studio SDK Manager). Set `ANDROID_HOME` to your SDK directory and `JAVA_HOME` to your JDK. Install USB tooling with `sudo apt install adb android-sdk-platform-tools-common`.
+2. Enable Developer options and **USB debugging** on your phone. Connect one phone with a data cable, unlock it and approve the USB debugging prompt. `adb devices -l` should show `device` rather than `unauthorized` or `no permissions`. For permission errors, check Ubuntu plugdev membership/udev rules, log in again and reconnect.
+3. From this checkout run `npm ci` once, then `npm run test:usb`. Re-run the latter after edits. It tests the wallet, bundles the **offline practice** UI, runs Android unit tests, installs and launches the debug APK. Internet is needed on the computer for the initial dependency downloads, not on the phone.
+4. Check the three photo cards (4/6 cappuccino, 2/6 croissant, 6/6 matcha), filter for Reward ready, then open the matcha card and its practice QR. Repeat in airplane mode. The practice package installs alongside the real wallet without changing its membership.
+
+For a real backend test use `npm run android` before building the normal package. When live sign-in or balance loading fails, the fixed menu remains browsable; real stamps and QR stay unavailable until retry succeeds. Check network connectivity and anonymous sign-in configuration rather than treating sample balances as real purchases.
+
 ## Download the Android pilot
 
 [Download Table-Club.apk](https://github.com/nurulanam/loyalty-restaurant/releases/latest/download/Table-Club.apk) · [Release history and SHA-256 checksums](https://github.com/nurulanam/loyalty-restaurant/releases)
