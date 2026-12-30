@@ -53,3 +53,6 @@ main h1 { margin-block: var(--s2); }
 header .brand { min-width: 48px; min-height: 48px; justify-content: center; }
 .stamp-guide { margin-block: var(--s4); }
 .stamp-guide summary { padding-block: var(--s4); cursor: pointer; font-weight: 600; }
+.about-mark { width: 64px; height: 64px; border-radius: 16px; margin-block: var(--s2); }
+.developer-credit { border-top: 1px solid #dae0d6; padding-top: var(--s2); color: #52604f; }
+.developer-credit a { display: inline-flex; align-items: center; min-height: 48px; color: #244d34; font-weight: 600; text-underline-offset: 3px; }

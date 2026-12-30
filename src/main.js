@@ -34,6 +34,14 @@ const prefKey=name=>`tableclub.pref.${name}`;
 const enabled=name=>localStorage.getItem(prefKey(name))==='on';
 function applyMotion(){document.documentElement.classList.toggle('quiet-motion',enabled('reduceMotion'))}
 applyMotion();
+function restaurantDetails(){
+  panel('Table Club','ABOUT THE CAFÉ',`
+    <img class="about-mark" src="/table-club.webp" alt="">
+    <p>Our café menu pairs coffee and tea with bakery favorites. The ${items[0][0]}, ${items[1][0]}, and ${items[2][0]} each have their own loyalty card.</p>
+    <h3>A treat for regulars</h3>
+    <p>Buy the same item six times to earn one more on us. Show your member QR at the counter to collect stamps or claim your reward.</p>
+    <footer class="developer-credit">Developed by <a href="https://obliquecode.com" target="_blank" rel="noopener noreferrer">Oblique Code</a></footer>`);
+}
 function settings(){
   panel('Settings','TABLE CLUB / PREFERENCES',`
     <p>Changes are saved on this device as you go.</p>
@@ -107,7 +115,7 @@ function render(){
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
  const mode=pending?'Loading wallet':!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
- app.innerHTML=`<header><div><button class="brand" data-screen="dashboard" aria-label="Table Club dashboard"><img class="house-mark" src="/table-club.webp" alt=""></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="User settings" aria-haspopup="dialog">${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header>
+ app.innerHTML=`<header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="User settings" aria-haspopup="dialog">${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header>
  <main><div class="eyebrow">${mode}</div><h1>${dash?'My wallet':'My rewards'}</h1><p class="intro">${!state.id?'':dash?'Show your QR at the counter to collect a stamp.':ready?(live?'Show your QR to staff to claim a free item.':'These sample rewards are for practice only.'):'Earn a free item with six purchases on the same card.'}</p>
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
@@ -115,7 +123,7 @@ function render(){
  <div class="collection"><h2>${dash?'Stamp cards':'Ready to claim'}</h2>${dash?`<div class="filters">${(state.id?options:[options[0]]).map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}">${f}${f==='Reward ready'?` <b>${ready}</b>`:''}</button>`).join('')}</div>`:''}</div>
  ${dash&&state.id&&totals.stamps===0?'<p class="empty-cards">Your cards are ready. Show your QR with your first eligible purchase to start collecting stamps.</p>':''}
  <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="refresh-row"><button id="refresh-wallet" ${loading?'disabled':''}>Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`;
- app.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>visit(b.dataset.screen,b.dataset.screen==='rewards'?'Reward ready':'All cards'));
+ app.querySelector('.brand').onclick=restaurantDetails;
  updateDock();
  const refresh=async()=>{
    if(loading||refreshing)return;
