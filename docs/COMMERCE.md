@@ -1,6 +1,6 @@
 # Store pilot
 
-The dashboard works without a website: four café items in BDT grouped by category, per-item recipe/size/serving choices, bounded quantities and a local pickup preview. No payment, stock change, stamps or real order. The basket survives dashboard rerenders but not process termination. No customer information is written to persistent storage in the local checkout.
+The dashboard works without a website: six illustrated café items in BDT grouped by category, per-item recipe/size/serving choices, bounded quantities and a local dine-in preview. Completing a preview adds one local stamp per ordered unit. No payment, stock change or real order. The basket survives dashboard rerenders but not process termination. No customer information is written to persistent storage in the local checkout.
 
 ## Connect a staging shop
 
@@ -12,6 +12,6 @@ The dashboard works without a website: four café items in BDT grouped by catego
 
 ## Verification / remaining integration
 
-Run `npm test`; build the USB app and check different sizes of the same drink, line totals and removal, name validation and receipt. On staging test registration, login and guest checkout per site settings; reduced stock between app review and checkout; empty catalog; network failure; currency/tax display and one sandbox purchase appearing in WooCommerce Orders. The app does not yet sign users into a native WordPress session, read back completed orders, link anonymous loyalty IDs to CMS users, or award purchase stamps. Link authenticated customers and consume verified paid-order events before enabling automatic rewards. Do not treat opening hosted checkout as a sale.
+Run `npm test`; build the USB app and check different sizes of the same drink, line totals and removal, required table selection and receipt. On staging test registration, login and guest checkout per site settings; reduced stock between app review and checkout; empty catalog; network failure; currency/tax display and one sandbox purchase appearing in WooCommerce Orders. The app does not yet sign users into a native WordPress session, read back completed orders, link anonymous loyalty IDs to CMS users, or sync store earnings into the Supabase wallet. For signed-in WooCommerce customers, completing a table order records a per-product stamp breakdown on that order, visible in My Account. Repeating the completion hook replaces rather than increments the snapshot. Guest orders have no CMS member to credit. Do not treat opening hosted checkout as a sale.
 
 The bundled menu offers local customization. The remote menu uses WooCommerce categories and descriptions; the current endpoint supports simple products, not WooCommerce variable products. It never attaches invented sizes or prices to a live order.

@@ -60,7 +60,7 @@ function settings(){
     const bell=app.querySelector('.inbox');bell.innerHTML=bellContent();bell.setAttribute('aria-label',bellLabel());
   });
 }
-function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){if(loading&&!state.id)return items.map(([name,cat],i)=>`<article class="card pending-card"><div class="photo"><img src="/item-${i}.webp" alt=""><b>${cat}</b></div><section><h3>${name}</h3><div class="placeholder" aria-hidden="true"></div></section></article>`).join('');return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if((filter==='Reward ready'&&n!==6)||(filter==='In progress'&&!(state.counts[i]%6>0)))return '';return `<button class="card c${i}" data-id="${i}" aria-label="View ${name} card: ${n===null?'balance unavailable':n===6?'reward ready':`${n} of 6 stamps`}"><div class="photo"><img src="/item-${i}.webp" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<div class="empty-cards"><strong>Your first reward starts with one stamp.</strong><p>Collect six stamps on the same card to earn a free item.</p><button class="qr" data-browse>Browse stamp cards</button></div>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
+function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){if(loading&&!state.id)return items.map(([name,cat],i)=>`<article class="card pending-card"><div class="photo"><img src="${items[i][3]}" alt=""><b>${cat}</b></div><section><h3>${name}</h3><div class="placeholder" aria-hidden="true"></div></section></article>`).join('');return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if((filter==='Reward ready'&&n!==6)||(filter==='In progress'&&!(state.counts[i]%6>0)))return '';return `<button class="card c${i}" data-id="${i}" aria-label="View ${name} card: ${n===null?'balance unavailable':n===6?'reward ready':`${n} of 6 stamps`}"><div class="photo"><img src="${items[i][3]}" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<div class="empty-cards"><strong>Your first reward starts with one stamp.</strong><p>Collect six stamps on the same card to earn a free item.</p><button class="qr" data-browse>Browse stamp cards</button></div>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
 let screen='dashboard';
 const options=['All cards','In progress','Reward ready'];
 function visit(next, selected='All cards') {
@@ -115,7 +115,7 @@ function receiveAlert(id,fresh){
   if(next!==inbox){inbox=next;saveInbox();if(reading)paintInbox()}
   return true;
 }
-function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/item-${i}.webp" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
+function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="${items[i][3]}" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
 // Native document scrolling moves the scene; JS only pauses it once covered.
 function syncCafeVisibility(){
   const root=document.documentElement;
@@ -275,6 +275,7 @@ if(Capacitor.getPlatform()==='android'){
   launch.querySelector('button').onclick=finishLaunch;
   setTimeout(finishLaunch,enabled('reduceMotion')||matchMedia('(prefers-reduced-motion:reduce)').matches?0:1300);
 }
+window.addEventListener('wallet:order-complete',()=>boot());
 if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
 
 document.addEventListener('visibilitychange',()=>{const heading=app.querySelector('.dashboard h1');if(!document.hidden&&heading)heading.textContent=greeting()});
