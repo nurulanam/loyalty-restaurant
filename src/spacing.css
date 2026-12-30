@@ -58,28 +58,26 @@ header .brand { min-width: 48px; min-height: 48px; justify-content: center; }
 .developer-credit a { display: inline-flex; align-items: center; min-height: 48px; color: #244d34; font-weight: 600; text-underline-offset: 3px; }
 .wordmark { white-space: nowrap; letter-spacing: -.055em; }
 .wallet-summary {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s6);
+  display: grid; gap: var(--s3);
   margin-top: var(--section-gap); padding: var(--inset);
   border-radius: 20px; background: linear-gradient(120deg,#203f31,#365c43);
   color: #fffbea; box-shadow: 0 6px 18px #25493414;
 }
-.stamp-total { flex: 1 1 8rem; }
-.stamp-total > span, .wallet-metrics dt { display: flex; align-items: center; gap: var(--s2); }
+.stamp-total, .stamp-total > span, .wallet-metrics button span { display: flex; align-items: center; gap: var(--s2); }
+.stamp-total { justify-content: space-between; }
 .stamp-total > span { color: #eee2b0; font-weight: 600; }
-.stamp-total strong { display: block; margin-top: var(--s2); font: 500 clamp(2.75rem,6vw,4rem)/1 Georgia,serif; }
-.stamp-total small { letter-spacing: normal; font: .875rem/1.6 Arial,sans-serif; color: #e3eadd; }
-.wallet-metrics { flex: 2 1 max-content; margin: 0; padding: 0 var(--s3); background: #152e2366; border-radius: 12px; }
-.wallet-metrics > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; }
-.wallet-metrics > div + div { border-top: 1px solid #66816d; }
-.wallet-metrics dt { font-size: .9375rem; overflow-wrap: normal; }
-.wallet-metrics svg { flex-shrink: 0; color: #dfe7c7; }
-.wallet-metrics dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stamp-total strong { font: 500 clamp(2.75rem,6vw,4rem)/1 Georgia,serif; text-align: end; }
+.wallet-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--s2); }
+.wallet-metrics button { min-height: 48px; padding: var(--s3); text-align: start; color: inherit; background: #ffffff12; border: 1px solid #ffffff38; border-radius: 12px; font-size: .9375rem; transition: background .15s, transform .15s; }
+.wallet-metrics button span { margin-bottom: var(--s1); color: #eee2b0; }
+.wallet-metrics b { color: white; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.wallet-metrics button svg:last-child { margin-left: auto; width: 14px; }
+.wallet-metrics button:active { background: #ffffff28; transform: scale(.98); }
+.wallet-metrics button:focus-visible { outline: 2px solid #ffeaaf; outline-offset: 2px; }
 /* Trim vertical rhythm, not the page gutters, touch targets or dock clearance. */
 .dashboard { --section-gap: clamp(1rem, 2.2vw, 1.5rem); }
 .dashboard h1 { margin-block: var(--s1); }
 .dashboard .wallet-summary { padding-block: var(--s4); gap: var(--s3) var(--s4); }
-.dashboard .stamp-total { flex-basis: max-content; }
-.dashboard .wallet-metrics > div { padding-block: var(--s2); }
 .dashboard .collection { margin-bottom: var(--s3); gap: var(--s2); }
 .dashboard .card section { padding-block: var(--s4); }
 .dashboard .card h3 + .stamps { margin-block: var(--s3); }
