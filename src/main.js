@@ -98,19 +98,14 @@ function openInbox(){
   modal.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
 }
 function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/item-${i}.webp" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
-// Keep scene space in document flow (main padding) so fading cannot move the
-// scroll threshold. The navigation controls remain sticky and usable.
-let scrollFrame=0;
-function syncCafeFade(){
-  scrollFrame=0;
-  const fraction=Math.min(1,Math.max(0,window.scrollY/38));
+// Native document scrolling moves the scene; JS only pauses it once covered.
+function syncCafeVisibility(){
   const root=document.documentElement;
-  if(window.scrollY>0)root.classList.add('has-scrolled');
-  root.style.setProperty('--scene-lift',`${-38*fraction}px`);
-  root.toggleAttribute('data-cafe-hidden',fraction===1);
+  if(window.scrollY>0&&!root.classList.contains('has-scrolled'))root.classList.add('has-scrolled');
+  root.toggleAttribute('data-cafe-hidden',window.scrollY>=38);
 }
-window.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(syncCafeFade)},{passive:true});
-syncCafeFade();
+window.addEventListener('scroll',syncCafeVisibility,{passive:true});
+syncCafeVisibility();
 function sizePickup(stage){
   const logo=app.querySelector('.house-mark');
   if(!stage || !logo)return;
@@ -177,7 +172,7 @@ function render(){
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
- app.innerHTML=`<header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="User settings" aria-haspopup="dialog">${I('user-round')}</button></div></div><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header>
+ app.innerHTML=`<header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="User settings" aria-haspopup="dialog">${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span>
  <main class="${dash?'dashboard':'rewards'}"><h1>${dash?greeting():'My rewards'}</h1><p class="intro">${!state.id?'':dash?(totals.rewards ? (live?'A treat is ready for you. Show your QR to claim it.':'Your sample reward is ready. Take a look in Rewards.') : 'Stopping by today? Show your QR to collect a stamp.'):ready?(live?'Show your QR to staff to claim a free item.':'These sample rewards are for practice only.'):'Earn a free item with six purchases on the same card.'}</p>
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}

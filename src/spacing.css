@@ -106,9 +106,9 @@ body {
 header { border: 0; background: transparent; backdrop-filter: none; isolation: isolate; }
 header::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0; background: #faf6ef; box-shadow: 0 2px 8px #4433200d; }
 header > div { position: relative; z-index: 1; }
-.cafe-divider { display: block; position: absolute; top: 100%; inset-inline: 0; color: #73604d; pointer-events: none; opacity: var(--scene-opacity,1); transform: translateY(var(--scene-lift,0)); }
+.cafe-divider { display: block; position: relative; isolation: isolate; z-index: 0; height: 38px; color: #73604d; pointer-events: none; }
 
-header + main { padding-top: calc(var(--section-gap) + 38px); }
+/* The scene occupies its own row below the sticky toolbar. */
 header .pull-cue { top: calc(100% + 44px); }
 html[data-cafe-hidden] .cafe-divider { visibility: hidden; }
 html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important; }
@@ -219,18 +219,14 @@ html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important
 /* Shift weight into a front-facing planted step while the side profile changes direction. */
 @keyframes step-turn { 0%,12%,17%,62%,66%,100% { opacity:0; transform:translateY(0); } 14%,15%,64% { opacity:1; transform:translateY(1px); } }
 @keyframes profile-pose { 0%,12%,17%,62%,66%,100% { opacity:1; } 14%,15%,64% { opacity:0; } }
-/* One back wall behind the controls and diners, independent of layout and input. */
-header::after {
-  content: ''; position: absolute; inset: 0 0 -38px; z-index: -1;
-  pointer-events: none;
+/* Keep the scenery and its actors in the same scrolling layer. */
+.cafe-divider::before {
+  content: ''; position: absolute; inset: -60px 0 0; z-index: -1; pointer-events: none;
   background: url('/cafeteria-interior.svg') center bottom / auto 100% repeat-x;
-  opacity: calc(.22 * var(--scene-opacity, 1));
-  transform: translateY(var(--scene-lift,0));
-  mask-image: linear-gradient(to bottom, transparent 25%, #0003 55%, #000 72%, transparent);
+  opacity: .22; mask-image: linear-gradient(to bottom, transparent, #000 72%, transparent);
 }
-html[data-cafe-hidden] header::after { visibility: hidden; }
 @media (prefers-contrast: more), (forced-colors: active) {
-  header::after { display: none; }
+  .cafe-divider::before { display: none; }
 }
 /* Same three title levels on the wallet and rewards lists, including skeleton cards. */
 main {
@@ -245,9 +241,6 @@ main .card h3 { font-size: var(--item-title); line-height: 1.25; letter-spacing:
 .dashboard .filters { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); width: 100%; overflow-x: auto; border-radius: 18px; }
 .dashboard .filters button { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; white-space: nowrap; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s1); border-radius: 14px; font-size: .875rem; line-height: 1.25; }
 .dashboard .filters b { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.25rem; padding: 0 .25rem; flex: none; font-size: .75rem; font-variant-numeric: tabular-nums; }
-
-@media (prefers-reduced-motion: reduce) { .cafe-divider, header::after { transform: none; } }
-.quiet-motion .cafe-divider,.quiet-motion header::after { transform: none; }
 
 /* At the top, feather the toolbar into the scene. After scrolling keep it solid. */
 html:not(.has-scrolled) header::before { inset-block-end:-14px; background:linear-gradient(#faf6ef 10%,#faf6eff5 60%,transparent); box-shadow:none; }
