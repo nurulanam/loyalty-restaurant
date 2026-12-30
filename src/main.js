@@ -6,7 +6,8 @@ function pulse(event){if(Capacitor.getPlatform()==='android'&&localStorage.getIt
 import { cardMessage } from './card-copy.mjs';
 import { bindPull } from './pull.mjs';
 import { score } from './progress.mjs';
-import { androidAlerts, sendPracticeAlerts } from './phone-alerts';
+import { maybeOfferNotifications } from './notification-intro.mjs';
+import { androidAlerts, sendPracticeAlerts, checkAlerts, requestAlerts } from './phone-alerts';
 
 import './style.css';import './spacing.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state={id:null,counts:[]},filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;const title=modal.querySelector('h2');if(title){title.id ||= "sheet-title";modal.setAttribute("aria-labelledby",title.id)}modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
   if(!state.id)return;
@@ -183,8 +184,27 @@ function prepareDiningRoom(stage){
     assignTable();
   });
 }
+function offerNotificationIntro(){
+  if(modal.open || document.hidden)return false;
+  sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="panel-body"><small>TABLE CLUB / NOTIFICATIONS</small><h2>Allow phone notifications?</h2><p>${live?'Choose whether Table Club can show alerts on this phone.':'Allow Table Club Practice to show sample offers and reward alerts when you test them.'} You can use your wallet without notifications.</p><button class="pass-done" id="allow-alerts">Continue</button><button class="later-alerts">Not now</button><p role="status"></p></div>`, 'pass-sheet preferences-panel notification-intro');
+  bindGrip();
+  modal.querySelector('.later-alerts').onclick=()=>modal.close();
+  const allow=modal.querySelector('#allow-alerts'), status=modal.querySelector('[role=status]');
+  allow.onclick=async()=>{
+    allow.disabled=true;
+    try{
+      const {display}=await requestAlerts();
+      if(!allow.isConnected||!modal.open)return;
+      if(display==='granted'){modal.close();return}
+      status.textContent='Notifications are off. You can change this in Android Settings.';
+    }catch{status.textContent='Could not request notifications. Your wallet is still available.'}
+    allow.hidden=true;
+    if(allow.isConnected)modal.querySelector('.later-alerts').textContent='Continue to wallet';
+  };
+  return true;
+}
 function render(){
- if(modal.open)modal.close();
+ if(modal.open&&!modal.classList.contains('notification-intro'))modal.close();
  const dash=screen==='dashboard';
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
@@ -256,7 +276,9 @@ if(Capacitor.getPlatform()==='android'){
   // The machine is already animating in the system launch window. Reveal the
   // locally rendered wallet, not a second WebView intro or a remote-data gate.
   finishLaunch();
-  registerPlugin('WalletLaunch').ready().catch(()=>{});
+  registerPlugin('WalletLaunch').ready().catch(()=>{}).then(()=>
+    maybeOfferNotifications({storage:localStorage,check:checkAlerts,show:offerNotificationIntro})
+  ).catch(()=>{}); // Permission availability must never block wallet startup.
 }else{
   app.inert=true;document.querySelector('.dock').inert=true;
   launch.querySelector('button').onclick=finishLaunch;

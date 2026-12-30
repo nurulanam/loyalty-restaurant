@@ -2,6 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 export const androidAlerts = Capacitor.getPlatform() === 'android';
+export const checkAlerts = () => LocalNotifications.checkPermissions();
+export const requestAlerts = () => LocalNotifications.requestPermissions();
 const channelId = 'practice-counter';
 export async function sendPracticeAlerts() {
   let { display } = await LocalNotifications.checkPermissions();
