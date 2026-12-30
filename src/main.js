@@ -48,7 +48,7 @@ function updateDock(){
   if(!dock){
     dock=document.createElement('nav');dock.className='dock';dock.setAttribute('aria-label','Wallet navigation');
     const tab=(id,label,icon)=>`<button data-screen="${id}"><i aria-hidden="true">${I(icon)}</i><span>${label}</span></button>`;
-    dock.innerHTML=`<div class="dock-track" aria-hidden="true"><i></i></div>${tab('dashboard','Dashboard','store')}<button class="scan" aria-haspopup="dialog"><i aria-hidden="true">${I('qr-code')}</i><span>My QR</span></button>${tab('rewards','Rewards','tickets')}`;
+    dock.innerHTML=`<div class="dock-track" aria-hidden="true"><i></i></div>${tab('dashboard','Dashboard','store')}<button class="scan" aria-haspopup="dialog"><i aria-hidden="true">${I('qr-code')}</i><span>My QR</span></button>${tab('rewards','Rewards','gift')}`;
     app.after(dock);
     dock.onclick=e=>{const btn=e.target.closest('button');if(!btn||btn.disabled)return;if(btn.dataset.screen)visit(btn.dataset.screen,btn.dataset.screen==='rewards'?'Reward ready':'All cards');else pass()};
   }
