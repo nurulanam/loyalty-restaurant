@@ -117,9 +117,7 @@ function syncCafeFade(){
   scrollFrame=0;
   const fraction=Math.min(1,Math.max(0,window.scrollY/38));
   const root=document.documentElement;
-  // Match the reserved scene height so content never scrolls through stationary diners.
-  const eased=fraction*fraction*(3-2*fraction);
-  root.style.setProperty('--scene-opacity',String(1-eased));
+  if(window.scrollY>0)root.classList.add('has-scrolled');
   root.style.setProperty('--scene-lift',`${-38*fraction}px`);
   root.toggleAttribute('data-cafe-hidden',fraction===1);
 }
@@ -245,6 +243,12 @@ async function boot(){
  catch{state={id:null,counts:[]};filter=screen==='rewards'?'Reward ready':'All cards'}
  finally{loading=false;render()}
 }
-boot();if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
+// Launch presentation is independent of network latency; never hold up the wallet.
+const launch=document.querySelector('#brew-launch');
+function finishLaunch(){launch.remove();app.inert=false;const dock=document.querySelector('.dock');if(dock)dock.inert=false;document.documentElement.classList.add('wallet-open')}
+boot();app.inert=true;document.querySelector('.dock').inert=true;
+launch.querySelector('button').onclick=finishLaunch;
+setTimeout(finishLaunch,enabled('reduceMotion')||matchMedia('(prefers-reduced-motion:reduce)').matches?0:1300);
+if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
 
 document.addEventListener('visibilitychange',()=>{const heading=app.querySelector('.dashboard h1');if(!document.hidden&&heading)heading.textContent=greeting()});

@@ -248,3 +248,8 @@ main .card h3 { font-size: var(--item-title); line-height: 1.25; letter-spacing:
 
 @media (prefers-reduced-motion: reduce) { .cafe-divider, header::after { transform: none; } }
 .quiet-motion .cafe-divider,.quiet-motion header::after { transform: none; }
+
+/* At the top, feather the toolbar into the scene. After scrolling keep it solid. */
+html:not(.has-scrolled) header::before { inset-block-end:-14px; background:linear-gradient(#faf6ef 10%,#faf6eff5 60%,transparent); box-shadow:none; }
+@media(prefers-reduced-motion:no-preference){html.wallet-open:not(.has-scrolled):not(.quiet-motion) header{animation:welcome-header .45s ease-out}}
+@keyframes welcome-header{from{opacity:.4}to{opacity:1}}

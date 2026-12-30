@@ -1,0 +1,10 @@
+#brew-launch { position:fixed; inset:0; z-index:20; display:grid; place-content:center; justify-items:center; gap:12px; color:#284936; background:radial-gradient(ellipse at center,#fff8e9,#f3e5cd); text-align:center; }
+#brew-launch strong { font:700 2rem/1.1 Georgia,serif; }
+#brew-launch p { margin:0; color:#594b3a; }
+#brew-launch svg { width:min(12rem,54vw); height:auto; }
+#brew-launch button { min-height:48px; background:none; color:inherit; border:0; text-decoration:underline; }
+.brew-stream { stroke-dasharray:3 4; animation:pour .45s linear infinite; }
+.brew-dial { transform-origin:118px 31px; animation:dial 1s ease-in-out infinite alternate; }
+@keyframes pour { to { stroke-dashoffset:-7; } }
+@keyframes dial { to { transform:rotate(48deg); } }
+@media(prefers-reduced-motion:reduce){#brew-launch *{animation:none!important}}
