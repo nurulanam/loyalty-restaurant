@@ -12,3 +12,20 @@ export async function schedulePracticeAlerts(openedAt) {
   const notifications=upcomingPracticeAlerts(openedAt,Date.now());
   if(notifications.length)await LocalNotifications.schedule({notifications});
 }
+
+// Android may deliver while the WebView is asleep. Merge active tray messages
+// on resume as well as listening for new deliveries while the app is running.
+export async function observePracticeAlerts(onDelivery,onTap){
+  if(!androidAlerts || import.meta.env.MODE!=='usb')return;
+  await LocalNotifications.addListener('localNotificationReceived',n=>onDelivery(n?.id,true));
+  await LocalNotifications.addListener('localNotificationActionPerformed',event=>{
+    if(onDelivery(event.notification?.id,false))onTap();
+  });
+  const sync=async()=>{
+    if(document.hidden)return;
+    const {notifications}=await LocalNotifications.getDeliveredNotifications();
+    for(const n of notifications)onDelivery(n.id,false);
+  };
+  document.addEventListener('visibilitychange',()=>sync().catch(()=>{}));
+  await sync();
+}

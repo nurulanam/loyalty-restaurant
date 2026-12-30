@@ -7,3 +7,13 @@ export function upcomingPracticeAlerts(openedAt, now) {
     id, channelId:'practice-counter', title, body, schedule:{at:new Date(openedAt+delay)}
   }));
 }
+
+export function inboxMessage(id) {
+  const example=examples.find(([key])=>key===Number(id));
+  return example && {id:example[0],title:example[2],body:example[3]};
+}
+export function recordDelivery(entries,id,fresh,reading){
+  const message=inboxMessage(id);
+  if(!message || (!fresh && entries.some(e=>e.id===message.id)))return entries;
+  return [{id:message.id,read:reading},...entries.filter(e=>e.id!==message.id)];
+}

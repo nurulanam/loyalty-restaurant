@@ -1,3 +1,4 @@
+import { inboxMessage, recordDelivery } from './practice-alerts.mjs';
 import { greeting } from './greeting.mjs';
 import cafeSeparator from './cafe-separator.svg?raw';
 import { Capacitor, registerPlugin } from '@capacitor/core';
@@ -7,7 +8,7 @@ import { cardMessage } from './card-copy.mjs';
 import { bindPull } from './pull.mjs';
 import { score } from './progress.mjs';
 import { scheduleNotificationPrompt } from './notification-prompt.mjs';
-import { androidAlerts, schedulePracticeAlerts, checkAlerts, requestAlerts } from './phone-alerts';
+import { androidAlerts, observePracticeAlerts, schedulePracticeAlerts, checkAlerts, requestAlerts } from './phone-alerts';
 
 import './style.css';import './spacing.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state={id:null,counts:[]},filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;const title=modal.querySelector('h2');if(title){title.id ||= "sheet-title";modal.setAttribute("aria-labelledby",title.id)}modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
   if(!state.id)return;
@@ -81,21 +82,37 @@ function updateDock(){
   dock.querySelector('.scan').disabled=!state.id;
 }
 // Local practice messages only; never imply a real offer or credit a balance.
-const inboxKey='tableclub.practice.inbox.v1.seen';
-function unreadCount(){return !live && !localStorage.getItem(inboxKey)?2:0}
-function bellContent(){return I('bell')+(!enabled('hideBadge')&&unreadCount()?'<b aria-hidden="true">2</b>':'')}
-function bellLabel(){return 'Notifications'+(!enabled('hideBadge')&&unreadCount()?', 2 unread':'')}
-function openInbox(){
-  if(!live)localStorage.setItem(inboxKey,'yes');
+const inboxKey='tableclub.practice.delivered.v1';
+let inbox=[];
+if(!live){try{inbox=JSON.parse(localStorage.getItem(inboxKey)||'[]').filter(e=>inboxMessage(e.id))}catch{inbox=[]}}
+function unreadCount(){return inbox.filter(e=>!e.read).length}
+function bellContent(){return I('bell')+(!enabled('hideBadge')&&unreadCount()?`<b aria-hidden="true">${unreadCount()}</b>`:'')}
+function bellLabel(){return 'Notifications'+(!enabled('hideBadge')&&unreadCount()?`, ${unreadCount()} unread`:'')}
+function saveInbox(){
+  localStorage.setItem(inboxKey,JSON.stringify(inbox));
   const bell=app.querySelector('.inbox');
-  bell.querySelector('b')?.remove();
-  bell.setAttribute('aria-label','Notifications');
-  panel('Notifications','THE REGULARS CLUB / INBOX',`${live?'<p>No notifications yet.</p>':`
-    <p>Practice messages · not real offers or rewards.</p>
-    ${androidAlerts&&import.meta.env.MODE==='usb'?'<p>With notifications allowed, the practice app sends sample alerts about 1 minute and 1 minute 30 seconds after opening.</p>':''}
-    <article class="message"><i>${I('ticket')}</i><div><small>DEMO OFFER</small><h3>A new offer has arrived</h3><p>Try a cappuccino and butter croissant pairing on your next café visit.</p></div></article>
-    <article class="message"><i>${I('gift')}</i><div><small>DEMO REWARD</small><h3>Your sample matcha reward is ready</h3><p>Six sample stamps earned you a free Iced Matcha in your practice wallet.</p><button class="qr" id="see-reward">View practice reward</button></div></article>`}`);
-  modal.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
+  if(bell){bell.innerHTML=bellContent();bell.setAttribute('aria-label',bellLabel())}
+}
+function paintInbox(){
+  const list=modal.querySelector('#inbox-list');
+  if(!list)return;
+  list.innerHTML=inbox.length?inbox.map(({id})=>{
+    const {title,body}=inboxMessage(id);
+    return `<article class="message"><i>${I(id===102?'gift':'ticket')}</i><div><h3>${title}</h3><p>${body}</p>${id===102?'<button class="qr" id="see-reward">View practice reward</button>':''}</div></article>`;
+  }).join(''):'<p>No notifications yet.</p>';
+  list.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
+}
+function openInbox(){
+  if(modal.open)modal.close();
+  panel('Notifications','THE REGULARS CLUB / INBOX',`<div id="inbox-list" aria-live="polite"></div>${androidAlerts&&import.meta.env.MODE==='usb'?'<p>Practice alerts appear here when delivered. They don’t change your real balance.</p>':''}`);
+  inbox=inbox.map(e=>({...e,read:true}));saveInbox();paintInbox();
+}
+function receiveAlert(id,fresh){
+  if(!inboxMessage(id))return false;
+  const reading=modal.open&&!!modal.querySelector('#inbox-list');
+  const next=recordDelivery(inbox,id,fresh,reading);
+  if(next!==inbox){inbox=next;saveInbox();if(reading)paintInbox()}
+  return true;
 }
 function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/item-${i}.webp" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
 // Native document scrolling moves the scene; JS only pauses it once covered.
@@ -239,6 +256,7 @@ if(Capacitor.getPlatform()==='android'){
   // The machine is already animating in the system launch window. Reveal the
   // locally rendered wallet, not a second WebView intro or a remote-data gate.
   finishLaunch();
+  observePracticeAlerts(receiveAlert,openInbox).catch(()=>{});
   registerPlugin('WalletLaunch').ready().catch(()=>{}).then(()=>{
     const openedAt=Date.now();
     const startExamples=()=>schedulePracticeAlerts(openedAt).catch(()=>{});
