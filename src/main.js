@@ -246,9 +246,17 @@ async function boot(){
 // Launch presentation is independent of network latency; never hold up the wallet.
 const launch=document.querySelector('#brew-launch');
 function finishLaunch(){launch.remove();app.inert=false;const dock=document.querySelector('.dock');if(dock)dock.inert=false;document.documentElement.classList.add('wallet-open')}
-boot();app.inert=true;document.querySelector('.dock').inert=true;
-launch.querySelector('button').onclick=finishLaunch;
-setTimeout(finishLaunch,enabled('reduceMotion')||matchMedia('(prefers-reduced-motion:reduce)').matches?0:1300);
+boot();
+if(Capacitor.getPlatform()==='android'){
+  // The machine is already animating in the system launch window. Reveal the
+  // locally rendered wallet, not a second WebView intro or a remote-data gate.
+  finishLaunch();
+  registerPlugin('WalletLaunch').ready().catch(()=>{});
+}else{
+  app.inert=true;document.querySelector('.dock').inert=true;
+  launch.querySelector('button').onclick=finishLaunch;
+  setTimeout(finishLaunch,enabled('reduceMotion')||matchMedia('(prefers-reduced-motion:reduce)').matches?0:1300);
+}
 if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
 
 document.addEventListener('visibilitychange',()=>{const heading=app.querySelector('.dashboard h1');if(!document.hidden&&heading)heading.textContent=greeting()});

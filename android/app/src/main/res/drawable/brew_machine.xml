@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="240" android:viewportHeight="240">
+    <group android:translateX="40" android:translateY="50">
+        <path android:fillColor="#70947B" android:pathData="M26,45h12v70h104v9H18v-9h8z"/>
+        <path android:fillColor="#8DAD91" android:strokeColor="#284936" android:strokeWidth="3" android:pathData="M30,14h100q10,0 10,10v17q0,10 -10,10H30q-10,0 -10,-10V24q0,-10 10,-10z"/>
+        <path android:fillColor="#FAF1E2" android:pathData="M33,30l4,-8h27l4,8zM36,32h27v4q0,10 -13,10T36,36z"/>
+        <path android:fillColor="#284936" android:pathData="M67,51h46v4H94l-3,5H72z"/>
+        <path android:fillColor="#FFF5DA" android:pathData="M118,22a9,9 0,1 0,0.01 0z"/>
+        <group android:name="dial" android:pivotX="118" android:pivotY="31"><path android:strokeColor="#284936" android:strokeWidth="3" android:pathData="M118,31l-3,-5"/></group>
+        <group android:name="pour" android:pivotY="60"><path android:strokeColor="#97613D" android:strokeWidth="3" android:pathData="M79,60v23M85,60v23"/></group>
+        <path android:fillColor="#F8DDB0" android:strokeColor="#284936" android:strokeWidth="3" android:pathData="M61,83h40l-4,24q-16,10 -32,0zM101,85h5q11,6 -7,14M57,114h49"/>
+    </group>
+</vector>

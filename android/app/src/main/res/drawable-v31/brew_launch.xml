@@ -1,0 +1,4 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/brew_machine">
+    <target android:name="dial" android:animation="@animator/brew_dial"/>
+    <target android:name="pour" android:animation="@animator/brew_pour"/>
+</animated-vector>
