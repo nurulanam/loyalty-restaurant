@@ -7,13 +7,27 @@ function visit(next, selected='All cards') {
 }
 function navItem(name,label,icon){return `<button data-screen="${name}" ${screen===name?'aria-current="page"':''}>${I(icon)}<span>${label}</span></button>`}
 function help(){sheet('<small>THE REGULARS GUIDE</small><h2>How stamps work</h2><p>1. Order one of the three house favorites.</p><p>2. Show your member QR at the counter. Each paid item earns a stamp on its own card.</p><p>3. Six stamps earn one more of that item. Show your QR to staff to claim it.</p>')}
+// Local practice messages only; never imply a real offer or credit a balance.
+const inboxKey='tableclub.practice.inbox.v1.seen';
+function unreadCount(){return !live && !localStorage.getItem(inboxKey)?2:0}
+function openInbox(){
+  if(!live)localStorage.setItem(inboxKey,'yes');
+  const bell=app.querySelector('.inbox');
+  bell.querySelector('b')?.remove();
+  bell.setAttribute('aria-label','Notifications');
+  sheet(`<small>THE REGULARS CLUB / INBOX</small><h2>Notifications</h2>${live?'<p>No notifications yet.</p>':`
+    <p>Practice messages · not real offers or rewards.</p>
+    <article class="message"><i>${I('ticket')}</i><div><small>DEMO OFFER</small><h3>A new offer has arrived</h3><p>Try a cappuccino and butter croissant pairing on your next café visit.</p></div></article>
+    <article class="message"><i>${I('gift')}</i><div><small>DEMO REWARD</small><h3>Congratulations!</h3><p>Six sample stamps earned you a free Iced Matcha in your practice wallet.</p><button class="qr" id="see-reward">View practice reward</button></div></article>`}`);
+  modal.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
+}
 function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/item-${i}.webp" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${!state.id?'Reconnect to view your balance.':n>=6?'Your reward is ready. Show your QR to staff.':`${6-n} more purchases until your free ${items[i][0].toLowerCase()}.`}</p><button class="qr" ${state.id?'':'disabled'}>Show member QR</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
 function render(){
  if(modal.open)modal.close();
  const dash=screen==='dashboard';
  const ready=state.counts.filter(n=>n>=6).length;
  const mode=!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
- app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><i>${I('coffee')}</i>Table Club</button><div class="tools"><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Membership details">${I('user-round')}</button></div></div></header>
+ app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><i>${I('coffee')}</i>Table Club</button><div class="tools"><button class="inbox" aria-label="Notifications${unreadCount()?', 2 unread':''}">${I('bell')}${unreadCount()?'<b aria-hidden="true">2</b>':''}</button><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Membership details">${I('user-round')}</button></div></div></header>
  <main><div class="eyebrow"><b></b> THE REGULARS CLUB</div><h1>${dash?'Loyalty dashboard':'My rewards'}<span>.</span></h1><p class="intro">${dash?'Your usual order, a little more rewarding.':'Your next treat is waiting at the counter.'}</p>
  ${!state.id?'<div class="status"><div><strong>Member wallet offline</strong><br>Browse the menu or retry to load your stamps.</div><button id="retry">Retry</button></div>':''}
  ${dash?`<section class="hero"><div class="heroText"><small>✦ &nbsp; MEMBER BENEFITS</small><h2>The stamp club</h2><p>Buy six of a favorite. Enjoy one on us.</p><button class="how">How it works ${I('arrow-up-right')}</button></div><div class="seal" aria-hidden="true"><b>TABLE CLUB</b>${I('coffee')}<small>CAFÉ REGULAR</small></div></section>`:''}
@@ -22,6 +36,7 @@ function render(){
  <nav class="dock" aria-label="Wallet navigation">${navItem('dashboard','Dashboard','grid-2x2')}<button class="scan" ${state.id?'':'disabled'}><i>${I('scan-qr-code')}</i><span>My QR</span></button>${navItem('rewards','Rewards','gift')}</nav>`;
  app.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>visit(b.dataset.screen,b.dataset.screen==='rewards'?'Reward ready':'All cards'));
  app.querySelector('.scan').onclick=pass;
+ app.querySelector('.inbox').onclick=openInbox;
  app.querySelector('.help').onclick=help;
  app.querySelector('.profile').onclick=()=>sheet(`<small>TABLE CLUB / MEMBERSHIP</small><h2>${mode}</h2><p>${!state.id?'Reconnect to load your member pass.':live?'Your membership is linked to this installation.':'These are sample cards for testing, not redeemable rewards.'}</p>${state.id?`<small>MEMBER · ${state.id.slice(0,8).toUpperCase()}</small>`:''}`);
  if(dash)app.querySelector('.how').onclick=help;

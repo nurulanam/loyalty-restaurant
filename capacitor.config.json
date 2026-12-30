@@ -1,1 +1,6 @@
-{"appId":"cafe.tableclub.wallet","appName":"Table Club","webDir":"dist"}
+{
+  "appId": "cafe.tableclub.wallet",
+  "appName": "Table Club",
+  "webDir": "dist",
+  "android": { "adjustMarginsForEdgeToEdge": "auto" }
+}
