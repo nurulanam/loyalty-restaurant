@@ -1,3 +1,5 @@
+import { score } from './progress.mjs';
+import { androidAlerts, sendPracticeAlerts } from './phone-alerts';
 
 import './style.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state,filter='All cards';const modal=document.querySelector('dialog');function sheet(content){modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){sheet(`<small>TABLE CLUB / MEMBER PASS</small><h2>Your member QR</h2><canvas></canvas><p>Show this code at the counter to collect stamps or claim a reward.</p><small>${live?'MEMBER':'DEMO MEMBER'} · ${state.id.slice(0,8).toUpperCase()}</small>`);QRCode.toCanvas(modal.querySelector('canvas'),state.id,{width:220})}function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if(filter!=='All cards'&&(filter==='Reward ready')!==(n===6))return '';return `<button class="card c${i}" data-id="${i}"><div class="photo"><img src="/item-${i}.webp" alt=""><b>${I(icon)} ${cat}</b><em>NO. 0${i+1}</em></div><section><h3>${name}</h3><p>Collect 6 stamps for a free ${['cappuccino','croissant','matcha'][i]}.</p>${stamps(n,i)}<footer><strong>${n===null?'Balance offline':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||'<p>No cards in this view yet.</p>'}const app=document.querySelector('#app');
 let screen='dashboard';
@@ -17,20 +19,28 @@ function openInbox(){
   bell.setAttribute('aria-label','Notifications');
   sheet(`<small>THE REGULARS CLUB / INBOX</small><h2>Notifications</h2>${live?'<p>No notifications yet.</p>':`
     <p>Practice messages · not real offers or rewards.</p>
+    ${androidAlerts?'<div class="alert-opt"><strong>Phone notifications</strong><p>Send these two examples to your Android notification shade.</p><button class="qr" id="send-alerts">Send test notifications</button><p role="status" id="alert-status"></p></div>':''}
     <article class="message"><i>${I('ticket')}</i><div><small>DEMO OFFER</small><h3>A new offer has arrived</h3><p>Try a cappuccino and butter croissant pairing on your next café visit.</p></div></article>
     <article class="message"><i>${I('gift')}</i><div><small>DEMO REWARD</small><h3>Congratulations!</h3><p>Six sample stamps earned you a free Iced Matcha in your practice wallet.</p><button class="qr" id="see-reward">View practice reward</button></div></article>`}`);
+  const send=modal.querySelector('#send-alerts');
+  if(send)send.onclick=async()=>{
+    const status=modal.querySelector('#alert-status');
+    send.disabled=true;
+    try{status.textContent=await sendPracticeAlerts()}catch{status.textContent='Could not send. Check Android notification settings and retry.'}finally{send.disabled=false}
+  };
   modal.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
 }
 function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/item-${i}.webp" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${!state.id?'Reconnect to view your balance.':n>=6?'Your reward is ready. Show your QR to staff.':`${6-n} more purchases until your free ${items[i][0].toLowerCase()}.`}</p><button class="qr" ${state.id?'':'disabled'}>Show member QR</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
 function render(){
  if(modal.open)modal.close();
  const dash=screen==='dashboard';
+ const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
  const mode=!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
  app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><i>${I('coffee')}</i>Table Club</button><div class="tools"><button class="inbox" aria-label="Notifications${unreadCount()?', 2 unread':''}">${I('bell')}${unreadCount()?'<b aria-hidden="true">2</b>':''}</button><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Membership details">${I('user-round')}</button></div></div></header>
  <main><div class="eyebrow"><b></b> THE REGULARS CLUB</div><h1>${dash?'Loyalty dashboard':'My rewards'}<span>.</span></h1><p class="intro">${dash?'Your usual order, a little more rewarding.':'Your next treat is waiting at the counter.'}</p>
  ${!state.id?'<div class="status"><div><strong>Member wallet offline</strong><br>Browse the menu or retry to load your stamps.</div><button id="retry">Retry</button></div>':''}
- ${dash?`<section class="hero"><div class="heroText"><small>✦ &nbsp; MEMBER BENEFITS</small><h2>The stamp club</h2><p>Buy six of a favorite. Enjoy one on us.</p><button class="how">How it works ${I('arrow-up-right')}</button></div><div class="seal" aria-hidden="true"><b>TABLE CLUB</b>${I('coffee')}<small>CAFÉ REGULAR</small></div></section>`:''}
+ ${dash?`<section class="hero"><div class="heroText"><small>✦ &nbsp; ${!live?'PRACTICE SCORECARD':'MEMBER SCORECARD'}</small><h2>${state.id?totals.stamps:'—'} <em>stamps</em></h2><p>Your current balance across all three cards.</p><div class="metrics"><div><b>${state.id?totals.rewards:'—'}</b> Rewards ready</div><div><b>${state.id?totals.collecting:'—'}</b> Cards collecting</div></div><button class="how">How it works ${I('arrow-up-right')}</button></div><div class="seal" aria-hidden="true"><b>TABLE CLUB</b>${I('coffee')}<small>CAFÉ REGULAR</small></div></section>`:''}
  <div class="collection"><div><div class="eyebrow">${dash?'FROM THE COUNTER':'READY TO CLAIM'}</div><h2>${dash?'Your stamp cards':'Reward cards'} <sup>${dash?'03':state.id?ready:'—'}</sup></h2></div>${dash?`<div class="filters">${(state.id?options:[options[0]]).map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}">${f}${f==='Reward ready'?` <b>${ready}</b>`:''}</button>`).join('')}</div>`:''}</div>
  <div class="grid">${!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="note">${I('stamp')} ${mode}${live?'':' · Sample stamps only'}</div></main>
  <nav class="dock" aria-label="Wallet navigation">${navItem('dashboard','Dashboard','grid-2x2')}<button class="scan" ${state.id?'':'disabled'}><i>${I('scan-qr-code')}</i><span>My QR</span></button>${navItem('rewards','Rewards','gift')}</nav>`;
