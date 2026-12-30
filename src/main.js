@@ -54,9 +54,9 @@ function restaurantDetails(){
 function profilePage(totals){
   return `<main class="member-profile"><h1 tabindex="-1">My profile</h1>
     <section class="member-identity"><span class="member-avatar" aria-hidden="true">${I('user-round')}</span><div><small>TABLE CLUB MEMBERSHIP</small><h2>${live?'Café member':'Guest member'}</h2><p>${state.id?'Member ID · '+state.id.slice(0,8).toUpperCase():'Wallet unavailable'}</p></div></section>
-    <div class="member-stats"><div><strong>${state.id?totals.stamps:'—'}</strong>Stamps</div><div><strong>${state.id?totals.rewards:'—'}</strong>Rewards ready</div></div>
-    <hr class="profile-divider">
     <div class="profile-actions">${profileOrdersAction(I('tickets'))}<button type="button" data-settings aria-haspopup="dialog">${I('settings')} Settings</button></div>
+    <hr class="profile-divider">
+    <div class="member-stats"><div><strong>${state.id?totals.stamps:'—'}</strong>Stamps</div><div><strong>${state.id?totals.rewards:'—'}</strong>Rewards ready</div></div>
     <section class="profile-stamp-guide"><h2>How stamps work</h2><p>Each paid item earns a stamp on its own card. Collect six stamps for the same item to earn one free. Claim your reward within three days.</p></section></main>`;
 }
 function showPreferences(){
