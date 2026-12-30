@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {setQuantity,subtotal,basketLines} from '../src/basket.mjs';
+test('cart bounds quantities and sends only product IDs and counts',()=>{const a={id:11,amount:279,max:3},b={id:32,amount:145,max:1};const cart=new Map();setQuantity(cart,a,5);setQuantity(cart,b,1);assert.equal(subtotal([a,b],cart),982);assert.equal(basketLines(cart),'11:3,32:1');setQuantity(cart,a,-1);assert.equal(basketLines(cart),'32:1');assert.throws(()=>setQuantity(cart,a,0.5));});

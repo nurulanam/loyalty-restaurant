@@ -1,3 +1,4 @@
+import { mountOrdering } from './ordering';
 import { inboxMessage, recordDelivery } from './practice-alerts.mjs';
 import { greeting } from './greeting.mjs';
 import cafeSeparator from './cafe-separator.svg?raw';
@@ -194,9 +195,11 @@ function render(){
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
  ${dash&&state.id?`<section class="wallet-summary" aria-label="Wallet balance"><div class="stamp-total"><span>${I('stamp')} Stamp balance</span><strong>${totals.stamps}</strong></div><div class="wallet-metrics"><button type="button" data-summary="ready"><span>${I('gift')}<b>${totals.rewards}</b>${I('arrow-right')}</span>Rewards ready</button><button type="button" data-summary="progress"><span>${I('wallet-cards')}<b>${totals.collecting}</b>${I('arrow-right')}</span>In progress</button></div></section>`:''}
+ ${dash?'<section class="cafe-order" aria-label="Café ordering"></section>':''}
  <div class="collection"><h2>${dash?'Stamp cards':'Ready to claim'}</h2>${dash?`<div class="filters" role="group" aria-label="Filter stamp cards">${options.map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}" ${!state.id&&f!=='All cards'?'disabled':''} ${f==='Reward ready'?`aria-label="Reward ready${state.id?`: ${ready} cards`:''}"`:''}><span>${f==='Reward ready'?'Ready':f}</span>${f==='Reward ready'?`<b aria-hidden="true">${state.id?ready:'—'}</b>`:''}</button>`).join('')}</div>`:''}</div>
  ${dash&&state.id&&totals.stamps===0?'<p class="empty-cards">Your cards are ready. Show your QR with your first eligible purchase to start collecting stamps.</p>':''}
  <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="refresh-row"><button id="refresh-wallet" ${loading?'disabled':''}>Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`;
+ mountOrdering(app.querySelector('.cafe-order'));
  app.querySelector('.brand').onclick=restaurantDetails;
  prepareDiningRoom(app.querySelector('.cafe-divider > svg'));
  updateDock();

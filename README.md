@@ -32,3 +32,5 @@ Use Node 22 and `npm ci`. `npm run dev` opens the browser demo with sample balan
 **Pilot limits:** one anonymous membership per installation, not verified identity across phones. Clearing storage loses access. QR identifies a wallet; it does not authorize a balance change. No public cashier app is bundled.
 
 See [architecture, counter workflow, roadmap and release tests](docs/RELEASE.md).
+
+[Café menu, WooCommerce theme and checkout setup](docs/COMMERCE.md)
