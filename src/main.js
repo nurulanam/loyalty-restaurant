@@ -40,6 +40,7 @@ function settings(){
     <div class="pref-group"><label><span><strong>Reduce motion</strong><em>Skip app animations on this device.</em></span><input type="checkbox" role="switch" data-pref="reduceMotion" ${enabled('reduceMotion')?'checked':''}></label>
     ${Capacitor.getPlatform()==='android'?`<label><span><strong>Touch feedback</strong><em>Feel a tick when refresh is ready and feedback when actions finish.</em></span><input type="checkbox" role="switch" data-pref="haptics" ${localStorage.getItem(prefKey('haptics'))!=='off'?'checked':''}></label>`:''}
     <label><span><strong>Hide unread badge</strong><em>Hide the number on the bell. Phone alerts stay the same.</em></span><input type="checkbox" role="switch" data-pref="hideBadge" ${enabled('hideBadge')?'checked':''}></label></div>
+    <details class="stamp-guide"><summary>How stamps work</summary><p>Show your QR at the counter. Each paid item earns a stamp on its own card. Collect six stamps to claim one more of that item.</p></details>
     <small>MEMBERSHIP</small><p>${!state.id?'Wallet offline':live?'Member wallet':'Practice wallet · sample cards only'}${state.id?' · '+state.id.slice(0,8).toUpperCase():''}</p>`);
   modal.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
     localStorage.setItem(prefKey(input.dataset.pref),input.checked?'on':'off');applyMotion();
@@ -68,7 +69,6 @@ function updateDock(){
   }
   dock.querySelector('.scan').disabled=!state.id;
 }
-function help(){sheet('<small>THE REGULARS GUIDE</small><h2>How stamps work</h2><p>1. Order one of the three house favorites.</p><p>2. Show your member QR at the counter. Each paid item earns a stamp on its own card.</p><p>3. Six stamps earn one more of that item. Show your QR to staff to claim it.</p>')}
 // Local practice messages only; never imply a real offer or credit a balance.
 const inboxKey='tableclub.practice.inbox.v1.seen';
 function unreadCount(){return !live && !localStorage.getItem(inboxKey)?2:0}
@@ -107,7 +107,7 @@ function render(){
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
  const mode=pending?'Loading wallet':!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
- app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><img class="house-mark" src="/table-club.webp" alt="">Table Club</button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Settings">${I('settings')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header>
+ app.innerHTML=`<header><div><button class="brand" data-screen="dashboard" aria-label="Table Club dashboard"><img class="house-mark" src="/table-club.webp" alt=""></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="User settings" aria-haspopup="dialog">${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header>
  <main><div class="eyebrow">${mode}</div><h1>${dash?'My wallet':'My rewards'}</h1><p class="intro">${!state.id?'':dash?'Show your QR at the counter to collect a stamp.':ready?(live?'Show your QR to staff to claim a free item.':'These sample rewards are for practice only.'):'Earn a free item with six purchases on the same card.'}</p>
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
@@ -134,7 +134,6 @@ function render(){
  app.querySelector('#refresh-wallet').onclick=refresh;
  bindPull(app.querySelector('main'),app.querySelector('.pull-cue'),refresh,()=>pulse('tick'),()=>loading||refreshing);
  app.querySelector('.inbox').onclick=openInbox;
- app.querySelector('.help').onclick=help;
  app.querySelector('.profile').onclick=settings;
  app.querySelector('#retry')?.addEventListener('click',boot);
  const grid=app.querySelector('.grid');

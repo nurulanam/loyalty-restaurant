@@ -50,3 +50,6 @@ main h1 { margin-block: var(--s2); }
 .placeholder{height:1rem;width:min(100%,14rem);margin-block:var(--s4);border-radius:1rem;background:linear-gradient(100deg,#e3e6dd 25%,#f3f4ed 45%,#e3e6dd 65%);background-size:240% 100%;animation:wallet-shimmer 1.4s ease-in-out infinite}.pending-card:hover{transform:none}.empty-cards p{margin:var(--s2) 0 var(--s4)}
 @keyframes wallet-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
 @media(prefers-reduced-motion:reduce){.placeholder{animation:none}}
+header .brand { min-width: 48px; min-height: 48px; justify-content: center; }
+.stamp-guide { margin-block: var(--s4); }
+.stamp-guide summary { padding-block: var(--s4); cursor: pointer; font-weight: 600; }
