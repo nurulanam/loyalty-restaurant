@@ -15,10 +15,18 @@
     <!-- Two diners in chairs, with bent knees and feet beneath the table. -->
     <path d="M3 16v10h10M4 26v7m9-7v7m50-17v10H51m11 0v7m-11-7v7"/>
     <g class="seat left"><g class="seated"><circle cx="8" cy="11" r="3" fill="#e4cbaf"/><path d="m8 15 2 8h8l1 8h4"/><g class="call-arm left"><path d="m10 16 6 4 7-2"/></g></g>
-      <g class="traveler"><g transform="translate(8 0)"><circle cy="8" r="3" fill="#e4cbaf"/><path d="M0 12v10m0-9 3 5 3-1"/><g transform="translate(0 22)"><path class="guest-step" d="m0 0 1 5-2 5h3"/><path class="guest-step opposite" d="m0 0-1 5 2 5h3"/></g></g></g>
+      <g class="traveler"><g transform="translate(8 0)"><g class="guest-facing"><g class="guest-weight">
+        <circle cy="8" r="3" fill="#e4cbaf"/><path d="M2 8h1m-3 4v10"/>
+        <g transform="translate(0 13)"><g class="free-arm"><path d="M0 0v5"/><g transform="translate(0 5)"><path class="forearm" d="M0 0l2 4h1"/></g></g></g>
+        <g transform="translate(0 22)"><g class="thigh rear"><path d="M0 0v5"/><g transform="translate(0 5)"><path class="shin" d="M0 0v5h2"/></g></g><g class="thigh"><path d="M0 0v5"/><g transform="translate(0 5)"><path class="shin" d="M0 0v5h2"/></g></g></g>
+      </g></g></g></g>
     </g>
     <g class="seat right"><g class="seated"><circle cx="57" cy="10" r="3" fill="#e4cbaf"/><path d="m57 14-3 9h-8l-2 8h-4"/><g class="call-arm right"><path d="m55 16-5 4h-7"/></g></g>
-      <g class="traveler"><g transform="translate(57 0)"><circle cy="8" r="3" fill="#e4cbaf"/><path d="M0 12v10m0-9 3 5 3-1"/><g transform="translate(0 22)"><path class="guest-step" d="m0 0 1 5-2 5h3"/><path class="guest-step opposite" d="m0 0-1 5 2 5h3"/></g></g></g>
+      <g class="traveler"><g transform="translate(57 0)"><g class="guest-facing"><g class="guest-weight">
+        <circle cy="8" r="3" fill="#e4cbaf"/><path d="M2 8h1m-3 4v10"/>
+        <g transform="translate(0 13)"><g class="free-arm"><path d="M0 0v5"/><g transform="translate(0 5)"><path class="forearm" d="M0 0l2 4h1"/></g></g></g>
+        <g transform="translate(0 22)"><g class="thigh rear"><path d="M0 0v5"/><g transform="translate(0 5)"><path class="shin" d="M0 0v5h2"/></g></g><g class="thigh"><path d="M0 0v5"/><g transform="translate(0 5)"><path class="shin" d="M0 0v5h2"/></g></g></g>
+      </g></g></g></g>
     </g>
     <g class="table-bounce"><path d="M21 20h24m-12 1v12m-6 0h12"/></g>
     <g class="served-plate" stroke="#985337" fill="#f4ce90"><path d="M23 17q4-7 9 0zM22 18h12"/></g>

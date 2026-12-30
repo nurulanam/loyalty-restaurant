@@ -143,9 +143,14 @@ function prepareDiningRoom(stage){
     const guests=[...table.querySelectorAll('.seat')];
     if(Math.random()<.5)guests.reverse();
     guests.forEach((seat,i)=>{
-      seat.style.setProperty('--exit-x',`${Math.ceil(window.innerWidth-seat.getBoundingClientRect().left+32)}px`);
-      seat.style.setProperty('--leave-delay',`${i*.55}s`);
-      seat.style.setProperty('--outing',`${9+Math.random()*1.5+i*3}s`);
+      const distance=Math.ceil(window.innerWidth-seat.getBoundingClientRect().left+32);
+      // Match the waiter's mid-room pace (half a stage over 36% of a round).
+      const pace=Math.max(20,stage.clientWidth*.5/(round*.36));
+      const duration=distance/(pace*.32);
+      seat.style.setProperty('--exit-x',`${distance}px`);
+      seat.style.setProperty('--step-cycle',`${Math.max(.72,Math.min(1.3,28/pace))}s`);
+      seat.style.setProperty('--leave-delay',`${i*(1+Math.random())}s`);
+      seat.style.setProperty('--outing',`${duration}s`);
       seat.classList.add('away');
       const finish=e=>{
         if(e.animationName!=='guest-trip')return;
@@ -165,7 +170,8 @@ function prepareDiningRoom(stage){
   }
   assignTable();
   // Wider scenes get more travel time instead of making the server race across them.
-  stage.style.setProperty('--round',`${Math.max(15,stage.clientWidth/28)}s`);
+  const round=Math.max(15,stage.clientWidth/28);
+  stage.style.setProperty('--round',`${round}s`);
   stage.querySelector('.delivery-walk').addEventListener('animationiteration',e=>{
     if(e.animationName!=='walk-to-table')return;
     const left=remaining.get(previous)-1;
