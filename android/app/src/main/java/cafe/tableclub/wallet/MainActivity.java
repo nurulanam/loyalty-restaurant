@@ -38,7 +38,7 @@ public class MainActivity extends BridgeActivity {
             Math.round(100 * getResources().getConfiguration().fontScale));
     }
 
-    @Override protected void onDestroy() {
+    @Override public void onDestroy() {
         releaseLaunch();
         super.onDestroy();
     }
