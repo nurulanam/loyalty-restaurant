@@ -7,7 +7,7 @@ import { cardMessage } from './card-copy.mjs';
 import { bindPull } from './pull.mjs';
 import { score } from './progress.mjs';
 import { scheduleNotificationPrompt } from './notification-prompt.mjs';
-import { androidAlerts, sendPracticeAlerts, checkAlerts, requestAlerts } from './phone-alerts';
+import { androidAlerts, schedulePracticeAlerts, checkAlerts, requestAlerts } from './phone-alerts';
 
 import './style.css';import './spacing.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state={id:null,counts:[]},filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;const title=modal.querySelector('h2');if(title){title.id ||= "sheet-title";modal.setAttribute("aria-labelledby",title.id)}modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
   if(!state.id)return;
@@ -92,22 +92,9 @@ function openInbox(){
   bell.setAttribute('aria-label','Notifications');
   panel('Notifications','THE REGULARS CLUB / INBOX',`${live?'<p>No notifications yet.</p>':`
     <p>Practice messages · not real offers or rewards.</p>
-    ${androidAlerts?'<div class="alert-opt"><strong>Phone notifications</strong><p>Send two sample alerts to your phone. Android may ask for permission.</p><button class="qr" id="send-alerts">Send test notifications</button><p role="status" id="alert-status"></p></div>':''}
+    ${androidAlerts&&import.meta.env.MODE==='usb'?'<p>With notifications allowed, the practice app sends sample alerts about 1 minute and 1 minute 30 seconds after opening.</p>':''}
     <article class="message"><i>${I('ticket')}</i><div><small>DEMO OFFER</small><h3>A new offer has arrived</h3><p>Try a cappuccino and butter croissant pairing on your next café visit.</p></div></article>
     <article class="message"><i>${I('gift')}</i><div><small>DEMO REWARD</small><h3>Your sample matcha reward is ready</h3><p>Six sample stamps earned you a free Iced Matcha in your practice wallet.</p><button class="qr" id="see-reward">View practice reward</button></div></article>`}`);
-  const send=modal.querySelector('#send-alerts');
-  if(send)send.onclick=async()=>{
-    const status=modal.querySelector('#alert-status');
-    send.disabled=true;
-    send.setAttribute('aria-busy','true');
-    send.textContent='Sending…';
-    status.classList.remove('confirmed');status.textContent='';
-    try{
-      const result=await sendPracticeAlerts();
-      pulse(result.sent?'success':'error');status.textContent=result.message;
-      status.classList.toggle('confirmed',result.sent);
-    }catch{pulse('error');status.textContent='Could not send. Check Android notification settings and retry.'}finally{send.disabled=false;send.removeAttribute('aria-busy');send.textContent='Send test notifications'}
-  };
   modal.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
 }
 function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/item-${i}.webp" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
@@ -257,9 +244,16 @@ if(Capacitor.getPlatform()==='android'){
   // The machine is already animating in the system launch window. Reveal the
   // locally rendered wallet, not a second WebView intro or a remote-data gate.
   finishLaunch();
-  registerPlugin('WalletLaunch').ready().catch(()=>{}).then(()=>
-    scheduleNotificationPrompt({storage:localStorage,check:checkAlerts,request:requestAlerts})
-  ).catch(()=>{}); // Permission availability must never block wallet startup.
+  registerPlugin('WalletLaunch').ready().catch(()=>{}).then(()=>{
+    const openedAt=Date.now();
+    const startExamples=()=>schedulePracticeAlerts(openedAt).catch(()=>{});
+    startExamples(); // Permission may already be granted on this installation.
+    scheduleNotificationPrompt({storage:localStorage,check:checkAlerts,request:async()=>{
+      const result=await requestAlerts();
+      if(result.display==='granted')await startExamples();
+      return result;
+    }});
+  }).catch(()=>{});
 }else{
   app.inert=true;document.querySelector('.dock').inert=true;
   launch.querySelector('button').onclick=finishLaunch;
