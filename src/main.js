@@ -101,7 +101,7 @@ function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/i
 // Native document scrolling moves the scene; JS only pauses it once covered.
 function syncCafeVisibility(){
   const root=document.documentElement;
-  if(window.scrollY>0&&!root.classList.contains('has-scrolled'))root.classList.add('has-scrolled');
+  root.classList.toggle('has-scrolled',window.scrollY > 1);
   root.toggleAttribute('data-cafe-hidden',window.scrollY>=38);
 }
 window.addEventListener('scroll',syncCafeVisibility,{passive:true});
