@@ -1,0 +1,34 @@
+{
+  "name": "loyalty-restaurant",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/*.mjs",
+    "build": "vite build",
+    "dev": "vite --host 0.0.0.0",
+    "android": "vite build --mode android && cap sync android"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nurulanam/loyalty-restaurant.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/nurulanam/loyalty-restaurant/issues"
+  },
+  "homepage": "https://github.com/nurulanam/loyalty-restaurant#readme",
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-static": "^1.96.0",
+    "qrcode": "^1.5.4",
+    "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}
