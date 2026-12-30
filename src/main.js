@@ -123,7 +123,12 @@ function prepareDiningRoom(stage){
   }
   assignTable();
   // Wider scenes get more travel time instead of making the server race across them.
-  stage.style.setProperty('--round',`${Math.max(18,stage.clientWidth/23)}s`);
+  stage.style.setProperty('--round',`${Math.max(15,stage.clientWidth/28)}s`);
+  const logo=app.querySelector('.house-mark').getBoundingClientRect();
+  // Reach into the lower edge of the real logo, even if the header wraps.
+  const reach=Math.max(14,stage.getBoundingClientRect().top + 13 - logo.bottom + 6);
+  stage.style.setProperty('--sleeve-scale',reach/14);
+  stage.style.setProperty('--hand-travel',`${reach-14}px`);
   stage.querySelector('.delivery-walk').addEventListener('animationiteration',e=>{
     if(e.animationName==='walk-to-table')assignTable();
   });

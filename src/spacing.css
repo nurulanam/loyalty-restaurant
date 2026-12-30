@@ -102,26 +102,32 @@ body {
 }
 /* Paper-toned header dissolves into the page; the café sketch is decorative. */
 header { border-bottom: 0; background: linear-gradient(to bottom, #faf6eef5 0%, #f8f4ece8 66%, #f8f4ec99 100%); backdrop-filter: blur(8px); }
-.cafe-divider { display: block; position: relative; mask-image: linear-gradient(to bottom, #000 60%, #000b 87%, transparent); color: #73604d; pointer-events: none; }
+.cafe-divider { display: block; position: relative; z-index: 1; color: #73604d; pointer-events: none; }
 /* Match the header container and start immediately below the logo's center. */
 .cafe-divider > svg { display: block; box-sizing: content-box; width: calc(min(100%,1220px) - 2 * var(--page-gutter) - 22px); margin-inline: auto; padding-left: 22px; height: 38px; overflow: visible; }
+.dining-table { mask-image: linear-gradient(to bottom, #000 68%, #000c 88%, transparent); }
+.elastic-sleeve { transform-origin: 10px 13px; }
 .delivery-arm { transform-origin: 10px 13px; }
 .delivery-leg { transform-origin: 10px 23px; }
 .diner-hand { transform-origin: 10px 16px; }
 .carried-plate, .served-plate { opacity: 0; }
 .dining-table:not(.receiving) .served-plate { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.quiet-motion) .delivery-walk { animation: walk-to-table var(--round, 18s) linear infinite; }
-  html:not(.quiet-motion) .delivery-arm { animation: reach-to-logo var(--round, 18s) ease-in-out infinite; }
-  html:not(.quiet-motion) .delivery-leg { animation: waiter-step 1s ease-in-out infinite alternate; }
+  html:not(.quiet-motion) .delivery-walk { animation: walk-to-table var(--round, 15s) linear infinite; }
+  html:not(.quiet-motion) .delivery-arm { animation: reach-to-logo var(--round, 15s) ease-in-out infinite; }
+  html:not(.quiet-motion) .delivery-leg { animation: waiter-step .82s ease-in-out infinite alternate; }
   html:not(.quiet-motion) .delivery-leg.back { animation-direction: alternate-reverse; }
-  html:not(.quiet-motion) .carried-plate { animation: carry-meal var(--round, 18s) linear infinite; }
-  html:not(.quiet-motion) .served-plate { animation: set-table var(--round, 18s) linear infinite; }
-  html:not(.quiet-motion) .diner-hand { animation: accept-meal var(--round, 18s) ease-in-out infinite; }
+  html:not(.quiet-motion) .elastic-sleeve { animation: elastic-pickup var(--round) ease-in-out infinite; }
+  html:not(.quiet-motion) .pickup-hand { animation: follow-sleeve var(--round) ease-in-out infinite; }
+  html:not(.quiet-motion) .table-bounce { animation: dish-lands var(--round) ease-out infinite; }
+  html:not(.quiet-motion) .guest-nod { animation: guest-thanks var(--round) ease-in-out infinite; }
+  html:not(.quiet-motion) .carried-plate { animation: carry-meal var(--round, 15s) linear infinite; }
+  html:not(.quiet-motion) .served-plate { animation: set-table var(--round, 15s) linear infinite; }
+  html:not(.quiet-motion) .diner-hand { animation: accept-meal var(--round, 15s) ease-in-out infinite; }
   html:not(.quiet-motion) .wallet-metrics button:active svg:last-child { transform: translateX(2px); }
 }
 @keyframes walk-to-table { 0%,18%,100% { transform: translateX(0); } 54%,66% { transform: translateX(calc(var(--destination,18%) + 14px)); } }
-@keyframes reach-to-logo { 0%,17%,100% { transform: rotate(0); } 6%,11% { transform: rotate(-100deg); } }
+@keyframes reach-to-logo { 0%,17%,100% { transform: rotate(0); } 6%,11% { transform: rotate(-94deg); } }
 @keyframes waiter-step { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 @keyframes carry-meal { 0%,7%,60%,100% { opacity: 0; } 9%,58% { opacity: 1; } }
 @keyframes set-table { 0%,58%,100% { opacity: 0; } 60%,92% { opacity: 1; } }
@@ -129,3 +135,9 @@ header { border-bottom: 0; background: linear-gradient(to bottom, #faf6eef5 0%, 
 .wallet-metrics button svg:last-child { width: 18px; }
 
 .dining-table:not(.receiving) .diner-hand { transform: none !important; }
+
+@keyframes elastic-pickup { 0%,17%,100% { transform:scaleX(1); } 6%,11% { transform:scaleX(var(--sleeve-scale)); } }
+@keyframes follow-sleeve { 0%,17%,100% { transform:translateX(0); } 6%,11% { transform:translateX(var(--hand-travel)); } }
+@keyframes dish-lands { 0%,58%,64%,100% { transform:translateY(0); } 60% { transform:translateY(1.5px); } }
+@keyframes guest-thanks { 0%,59%,66%,73%,100% { transform:translateY(0); } 63%,70% { transform:translateY(1.8px); } }
+.dining-table:not(.receiving) :is(.table-bounce,.guest-nod) { transform:none !important; }
