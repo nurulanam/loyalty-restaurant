@@ -6,11 +6,35 @@ import './style.css';import QRCode from 'qrcode';import {items,load,live,progres
   sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="pass-body"><small>TABLE CLUB / MEMBER PASS</small><h2 id="pass-title">Scan my pass</h2><p>Show this code at the counter.</p><div class="pass-code"><canvas role="img" aria-label="Your scannable member QR code"></canvas></div><div class="pass-id">${live?'Member':'Practice member'} · ${state.id.slice(0,8).toUpperCase()}</div><button class="pass-done">Done</button></div>`, 'pass-sheet');
   modal.setAttribute('aria-labelledby','pass-title');
   modal.querySelector('.pass-done').onclick=()=>modal.close();
+  bindGrip();
+  QRCode.toCanvas(modal.querySelector('canvas'),state.id,{width:248,margin:4});
+}
+function bindGrip(){
   const grip=modal.querySelector('.pass-grip');
   let start;
   grip.onpointerdown=e=>{start=e.clientY;grip.setPointerCapture(e.pointerId)};
   grip.onpointerup=e=>{if(e.clientY-start>45)modal.close();start=null};
-  QRCode.toCanvas(modal.querySelector('canvas'),state.id,{width:248,margin:4});
+}
+function panel(title, eyebrow, content){
+  sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="panel-body"><small>${eyebrow}</small><h2 id="panel-title">${title}</h2>${content}<button class="pass-done">Done</button></div>`, 'pass-sheet preferences-panel');
+  modal.setAttribute('aria-labelledby','panel-title');
+  modal.querySelector('.pass-done').onclick=()=>modal.close();
+  bindGrip();
+}
+const prefKey=name=>`tableclub.pref.${name}`;
+const enabled=name=>localStorage.getItem(prefKey(name))==='on';
+function applyMotion(){document.documentElement.classList.toggle('quiet-motion',enabled('reduceMotion'))}
+applyMotion();
+function settings(){
+  panel('Settings','TABLE CLUB / PREFERENCES',`
+    <p>Make this wallet feel like yours.</p>
+    <div class="pref-group"><label><span><strong>Reduce motion</strong><em>Skip app animations on this device.</em></span><input type="checkbox" role="switch" data-pref="reduceMotion" ${enabled('reduceMotion')?'checked':''}></label>
+    <label><span><strong>Hide unread badge</strong><em>Keep the bell without its red count.</em></span><input type="checkbox" role="switch" data-pref="hideBadge" ${enabled('hideBadge')?'checked':''}></label></div>
+    <small>MEMBERSHIP</small><p>${!state.id?'Wallet offline':live?'Member wallet':'Practice wallet · sample cards only'}${state.id?' · '+state.id.slice(0,8).toUpperCase():''}</p>`);
+  modal.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
+    localStorage.setItem(prefKey(input.dataset.pref),input.checked?'on':'off');applyMotion();
+    const bell=app.querySelector('.inbox');bell.innerHTML=bellContent();bell.setAttribute('aria-label',bellLabel());
+  });
 }
 function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if(filter!=='All cards'&&(filter==='Reward ready')!==(n===6))return '';return `<button class="card c${i}" data-id="${i}"><div class="photo"><img src="/item-${i}.webp" alt=""><b>${I(icon)} ${cat}</b><em>NO. 0${i+1}</em></div><section><h3>${name}</h3><p>Collect 6 stamps for a free ${['cappuccino','croissant','matcha'][i]}.</p>${stamps(n,i)}<footer><strong>${n===null?'Balance offline':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||'<p>No cards in this view yet.</p>'}const app=document.querySelector('#app');
 let screen='dashboard';
@@ -23,12 +47,14 @@ function help(){sheet('<small>THE REGULARS GUIDE</small><h2>How stamps work</h2>
 // Local practice messages only; never imply a real offer or credit a balance.
 const inboxKey='tableclub.practice.inbox.v1.seen';
 function unreadCount(){return !live && !localStorage.getItem(inboxKey)?2:0}
+function bellContent(){return I('bell')+(!enabled('hideBadge')&&unreadCount()?'<b aria-hidden="true">2</b>':'')}
+function bellLabel(){return 'Notifications'+(!enabled('hideBadge')&&unreadCount()?', 2 unread':'')}
 function openInbox(){
   if(!live)localStorage.setItem(inboxKey,'yes');
   const bell=app.querySelector('.inbox');
   bell.querySelector('b')?.remove();
   bell.setAttribute('aria-label','Notifications');
-  sheet(`<small>THE REGULARS CLUB / INBOX</small><h2>Notifications</h2>${live?'<p>No notifications yet.</p>':`
+  panel('Notifications','THE REGULARS CLUB / INBOX',`${live?'<p>No notifications yet.</p>':`
     <p>Practice messages · not real offers or rewards.</p>
     ${androidAlerts?'<div class="alert-opt"><strong>Phone notifications</strong><p>Send these two examples to your Android notification shade.</p><button class="qr" id="send-alerts">Send test notifications</button><p role="status" id="alert-status"></p></div>':''}
     <article class="message"><i>${I('ticket')}</i><div><small>DEMO OFFER</small><h3>A new offer has arrived</h3><p>Try a cappuccino and butter croissant pairing on your next café visit.</p></div></article>
@@ -48,7 +74,7 @@ function render(){
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
  const mode=!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
- app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><img class="house-mark" src="/table-club.webp" alt="">Table Club</button><div class="tools"><button class="inbox" aria-label="Notifications${unreadCount()?', 2 unread':''}">${I('bell')}${unreadCount()?'<b aria-hidden="true">2</b>':''}</button><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Membership details">${I('user-round')}</button></div></div></header>
+ app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><img class="house-mark" src="/table-club.webp" alt="">Table Club</button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Settings">${I('settings')}</button></div></div></header>
  <main><div class="eyebrow"><b></b> THE REGULARS CLUB</div><h1>${dash?'Loyalty dashboard':'My rewards'}<span>.</span></h1><p class="intro">${dash?'Your usual order, a little more rewarding.':'Your next treat is waiting at the counter.'}</p>
  ${!state.id?'<div class="status"><div><strong>Member wallet offline</strong><br>Browse the menu or retry to load your stamps.</div><button id="retry">Retry</button></div>':''}
  ${dash?`<section class="hero"><div class="heroText"><small>✦ &nbsp; ${!live?'PRACTICE SCORECARD':'MEMBER SCORECARD'}</small><h2>${state.id?totals.stamps:'—'} <em>stamps</em></h2><p>Your current balance across all three cards.</p><div class="metrics"><div><b>${state.id?totals.rewards:'—'}</b> Rewards ready</div><div><b>${state.id?totals.collecting:'—'}</b> Cards collecting</div></div><button class="how">How it works ${I('arrow-up-right')}</button></div><div class="seal" aria-hidden="true"><b>TABLE CLUB</b>${I('coffee')}<small>CAFÉ REGULAR</small></div></section>`:''}
@@ -59,7 +85,7 @@ function render(){
  app.querySelector('.scan').onclick=pass;
  app.querySelector('.inbox').onclick=openInbox;
  app.querySelector('.help').onclick=help;
- app.querySelector('.profile').onclick=()=>sheet(`<small>TABLE CLUB / MEMBERSHIP</small><h2>${mode}</h2><p>${!state.id?'Reconnect to load your member pass.':live?'Your membership is linked to this installation.':'These are sample cards for testing, not redeemable rewards.'}</p>${state.id?`<small>MEMBER · ${state.id.slice(0,8).toUpperCase()}</small>`:''}`);
+ app.querySelector('.profile').onclick=settings;
  if(dash)app.querySelector('.how').onclick=help;
  if(!state.id)app.querySelector('#retry').onclick=boot;
  app.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
