@@ -142,6 +142,7 @@ function prepareDiningRoom(stage){
     const available=seats.filter(table=>table!==previous);
     previous=available[Math.floor(Math.random()*available.length)];
     seats.forEach(table=>table.classList.toggle('receiving',table===previous));
+    previous.dataset.caller=Math.random()<0.5?'left':'right';
     stage.style.setProperty('--destination',previous.getAttribute('x'));
   }
   assignTable();

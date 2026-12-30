@@ -13,8 +13,9 @@
     <!-- Two diners in chairs, with bent knees and feet beneath the table. -->
     <path d="M3 16v10h10M4 26v7m9-7v7m50-17v10H51m11 0v7m-11-7v7"/>
     <g fill="#e4cbaf"><circle cx="8" cy="11" r="3"/><circle class="guest-nod" cx="57" cy="10" r="3"/></g>
-    <path d="m8 15 2 8h8l1 8h4m34-17-3 9h-8l-2 8h-4M55 16l-5 4h-7"/>
-    <path class="diner-hand" d="m10 16 6 4 7-2"/>
+    <path d="m8 15 2 8h8l1 8h4m34-17-3 9h-8l-2 8h-4"/>
+    <g class="call-arm left"><path class="diner-hand" d="m10 16 6 4 7-2"/><circle cx="23" cy="18" r="1" fill="#e4cbaf"/></g>
+    <g class="call-arm right"><path d="m55 16-5 4h-7"/><circle cx="43" cy="20" r="1" fill="#e4cbaf"/></g>
     <g class="table-bounce"><path d="M21 20h24m-12 1v12m-6 0h12"/></g>
     <g class="served-plate" stroke="#985337" fill="#f4ce90"><path d="M23 17q4-7 9 0zM22 18h12"/></g>
   </svg>

@@ -140,7 +140,8 @@ html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important
   html:not(.quiet-motion) .wallet-metrics button:active svg:last-child { transform: translateX(2px); }
 }
 @keyframes walk-to-table { 0%,18%,97%,100% { transform: translateX(0); } 54%,66% { transform: translateX(calc(var(--destination,18%) + 14px)); } }
-@keyframes face-route { 0%,62%,100% { transform: scaleX(1); } 65%,97% { transform: scaleX(-1); } }
+/* Face the café to collect, pivot toward the caller, then turn home after serving. */
+@keyframes face-route { 0%,12%,66%,100% { transform: scaleX(-1); } 17%,62% { transform: scaleX(1); } }
 @keyframes reach-to-logo { 0%,17%,100% { transform: rotate(0); } 6%,11% { transform: rotate(-94deg); } 55%,65% { transform: rotate(0); } 60% { transform: rotate(12deg); } }
 @keyframes stride-envelope { 0%,18%,54%,66%,97%,100% { --stride: 0; } 20%,52%,68%,95% { --stride: 1; } }
 @keyframes hip-step { 0%,100% { transform: rotate(calc(-28deg * var(--stride))); } 50% { transform: rotate(calc(26deg * var(--stride))); } }
@@ -159,3 +160,18 @@ html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important
 @keyframes dish-lands { 0%,58%,64%,100% { transform:translateY(0); } 60% { transform:translateY(1.5px); } }
 @keyframes guest-thanks { 0%,59%,66%,73%,100% { transform:translateY(0); } 63%,70% { transform:translateY(1.8px); } }
 .dining-table:not(.receiving) :is(.table-bounce,.guest-nod) { transform:none !important; }
+
+/* One diner at the selected table signals before the waiter starts walking. */
+.call-arm.left { transform-origin: 10px 16px; --lift: -92deg; --wave: -75deg; }
+.call-arm.right { transform-origin: 55px 16px; --lift: 96deg; --wave: 78deg; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.quiet-motion) .receiving[data-caller="left"] .call-arm.left,
+  html:not(.quiet-motion) .receiving[data-caller="right"] .call-arm.right {
+    animation: call-waiter var(--round,15s) ease-in-out infinite;
+  }
+}
+@keyframes call-waiter {
+  0%,2%,26%,100% { transform: rotate(0); }
+  6%,12%,19% { transform: rotate(var(--lift)); }
+  9%,15% { transform: rotate(var(--wave)); }
+}
