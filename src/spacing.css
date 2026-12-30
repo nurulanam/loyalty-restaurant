@@ -253,4 +253,3 @@ main .card h3 { font-size: var(--item-title); line-height: 1.25; letter-spacing:
 html:not(.has-scrolled) header::before { inset-block-end:-14px; background:linear-gradient(#faf6ef 10%,#faf6eff5 60%,transparent); box-shadow:none; }
 @media(prefers-reduced-motion:no-preference){html.wallet-open:not(.has-scrolled):not(.quiet-motion) header{animation:welcome-header .45s ease-out}}
 @keyframes welcome-header{from{opacity:.4}to{opacity:1}}
-.later-alerts { display:block; margin:var(--s1) auto 0; min-height:48px; padding-inline:var(--s4); border:0; background:none; color:#284936; font-weight:600; }
