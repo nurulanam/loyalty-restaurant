@@ -229,3 +229,16 @@ html[data-cafe-hidden] header::after { visibility: hidden; }
 @media (prefers-contrast: more), (forced-colors: active) {
   header::after { display: none; }
 }
+/* Same three title levels on the wallet and rewards lists, including skeleton cards. */
+main {
+  --page-title: clamp(2rem, 1.75rem + 1.25vw, 2.75rem);
+  --section-title: clamp(1.5rem, 1.375rem + .65vw, 1.875rem);
+  --item-title: clamp(1.1875rem, 1.1rem + .4vw, 1.375rem);
+}
+main h1 { font-size: var(--page-title); line-height: 1.13; letter-spacing: -.035em; }
+main .collection h2 { font-size: var(--section-title); line-height: 1.2; letter-spacing: -.025em; }
+main .card h3 { font-size: var(--item-title); line-height: 1.25; letter-spacing: -.015em; }
+.dashboard .collection { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: var(--s3); }
+.dashboard .filters { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; border-radius: 18px; }
+.dashboard .filters button { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s1); border-radius: 14px; font-size: .875rem; line-height: 1.25; }
+.dashboard .filters b { font-size: .75rem; font-variant-numeric: tabular-nums; }
