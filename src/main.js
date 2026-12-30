@@ -10,7 +10,7 @@ const feedback=registerPlugin('WalletFeedback');
 function pulse(event){if(Capacitor.getPlatform()==='android'&&localStorage.getItem('tableclub.pref.haptics')!=='off')feedback.pulse({event}).catch(()=>{});}
 import { cardMessage } from './card-copy.mjs';
 import { bindPull } from './pull.mjs';
-import { score } from './progress.mjs';
+import { score, showsStampCard } from './progress.mjs';
 import { scheduleNotificationPrompt } from './notification-prompt.mjs';
 import { androidAlerts, observePracticeAlerts, schedulePracticeAlerts, checkAlerts, requestAlerts } from './phone-alerts';
 
@@ -63,11 +63,13 @@ function profilePage(totals){
 }
 function bindPreferences(){
   app.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
-    localStorage.setItem(prefKey(input.dataset.pref),input.checked?'on':'off');applyMotion();
+    localStorage.setItem(prefKey(input.dataset.pref),input.checked?'on':'off');
+    if(input.dataset.pref==='reduceMotion')applyMotion();
+    if(input.dataset.pref!=='hideBadge')return;
     const bell=app.querySelector('.inbox');bell.innerHTML=bellContent();bell.setAttribute('aria-label',bellLabel());
   });
 }
-function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){if(loading&&!state.id)return items.map(([name,cat],i)=>`<article class="card pending-card"><div class="photo"><img src="${items[i][3]}" alt=""><b>${cat}</b></div><section><h3>${name}</h3><div class="placeholder" aria-hidden="true"></div></section></article>`).join('');return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if((filter==='Reward ready'&&n!==6)||(filter==='In progress'&&!(state.counts[i]%6>0)))return '';return `<button class="card c${i}" data-id="${i}" aria-label="View ${name} card: ${n===null?'balance unavailable':n===6?'reward ready':`${n} of 6 stamps`}"><div class="photo"><img src="${items[i][3]}" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<div class="empty-cards"><strong>Your first reward starts with one stamp.</strong><p>Collect six stamps on the same card to earn a free item.</p><button class="qr" data-browse>Browse stamp cards</button></div>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
+function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){if(!state.id)return loading?'<div class="placeholder" aria-hidden="true"></div>':'<p class="empty-cards">Reconnect to see your stamp cards.</p>';return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if(!showsStampCard(state.counts[i],filter))return '';return `<button class="card c${i}" data-id="${i}" aria-label="View ${name} card: ${n===null?'balance unavailable':n===6?'reward ready':`${n} of 6 stamps`}"><div class="photo"><img src="${items[i][3]}" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<div class="empty-cards"><strong>Your first reward starts with one stamp.</strong><p>Collect six stamps on the same card to earn a free item.</p><button class="qr" data-browse>Browse stamp cards</button></div>':filter==='All cards'?'<p class="empty-cards">Your first stamp on an item starts its card here.</p>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
 let screen='dashboard';
 const options=['All cards','In progress','Reward ready'];
 function visit(next, selected='All cards') {
@@ -225,7 +227,7 @@ function render(){
  ${dash&&state.id?`<section class="wallet-summary" aria-label="Wallet balance"><div class="stamp-total"><span>${I('stamp')} Stamp balance</span><strong>${totals.stamps}</strong></div><div class="wallet-metrics"><button type="button" data-summary="ready"><span>${I('gift')}<b>${totals.rewards}</b>${I('arrow-right')}</span>Rewards ready</button><button type="button" data-summary="progress"><span>${I('wallet-cards')}<b>${totals.collecting}</b>${I('arrow-right')}</span>In progress</button></div></section>`:''}
  ${dash?'<section class="cafe-order" aria-label="Café ordering"></section>':''}
  <div class="collection"><h2>${dash?'Stamp cards':'Ready to claim'}</h2>${dash?`<div class="filters" role="group" aria-label="Filter stamp cards">${options.map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}" ${!state.id&&f!=='All cards'?'disabled':''} ${f==='Reward ready'?`aria-label="Reward ready${state.id?`: ${ready} cards`:''}"`:''}><span>${f==='Reward ready'?'Ready':f}</span>${f==='Reward ready'?`<b aria-hidden="true">${state.id?ready:'—'}</b>`:''}</button>`).join('')}</div>`:''}</div>
- ${dash&&state.id&&totals.stamps===0?'<p class="empty-cards">Your cards are ready. Show your QR with your first eligible purchase to start collecting stamps.</p>':''}
+
  <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="refresh-row"><button id="refresh-wallet" ${loading?'disabled':''}>Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`}`;
  mountOrdering(app.querySelector('.cafe-order'));
  app.querySelector('.brand').onclick=restaurantDetails;
@@ -277,7 +279,7 @@ async function boot(){
 }
 // Launch presentation is independent of network latency; never hold up the wallet.
 const launch=document.querySelector('#brew-launch');
-function finishLaunch(){launch.remove();app.inert=false;const dock=document.querySelector('.dock');if(dock)dock.inert=false;document.documentElement.classList.add('wallet-open')}
+function finishLaunch(){launch.remove();app.inert=false;const dock=document.querySelector('.dock');if(dock)dock.inert=false}
 boot().catch(error=>{
   console.error('Wallet startup failed', error);
   finishLaunch();

@@ -244,5 +244,3 @@ main .card h3 { font-size: var(--item-title); line-height: 1.25; letter-spacing:
 
 /* Restore the feathered edge whenever the page returns to the top. */
 html:not(.has-scrolled) header::before { inset-block-end:-14px; background:linear-gradient(#faf6ef 10%,#faf6eff5 60%,transparent); box-shadow:none; }
-@media(prefers-reduced-motion:no-preference){html.wallet-open:not(.quiet-motion) header::before{animation:welcome-header .45s ease-out}}
-@keyframes welcome-header{from{opacity:.4}to{opacity:1}}
