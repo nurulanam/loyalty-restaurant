@@ -12,3 +12,12 @@ dialog.pass-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,450
 .dock-track{position:absolute;inset:auto 14px calc(6px + env(safe-area-inset-bottom));pointer-events:none;height:3px}.dock-track i{display:grid;place-items:center;width:33.3333%;height:100%;transition:transform .26s cubic-bezier(.22,.8,.3,1)}.dock-track i:before{content:'';width:18px;height:100%;border-radius:2px;background:#466b50}.dock[data-active="rewards"] .dock-track i{transform:translateX(200%)}.dock button{position:relative}.dock [data-screen]{height:49px;justify-content:flex-start;gap:4px;padding:0}.dock [data-screen] i{height:27px;display:grid;place-items:center}.dock [data-screen] svg{width:21px;height:21px;transition:transform .2s ease,color .2s}.dock [aria-current] svg{transform:translateY(-1px) scale(1.07);stroke-width:2}.dock [aria-current] span{font-weight:750}.dock .scan i{transition:transform .16s ease}.dock .scan:active:not(:disabled) i{transform:scale(.94)}
 
 .dock button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.dock button:focus-visible{outline:2px solid #466b50;outline-offset:1px;border-radius:12px}.dock [data-screen]:active svg{transform:scale(.95)}
+/* Interaction cues: press → choose → see the updated collection. */
+.filters button,.pass-done,.tools button,.qr{transition:transform 110ms ease,background-color 150ms ease,color 150ms ease}
+:is(.filters button,.tools button,.pass-done,.qr,.card):active:not(:disabled){transform:scale(.98)}
+.grid.filtered>*{animation:results-in 170ms ease-out both}
+@keyframes results-in{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+#send-alerts[aria-busy=true]::before{content:'';display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:alert-spin .8s linear infinite}
+@keyframes alert-spin{to{transform:rotate(360deg)}}
+#alert-status.confirmed{color:#244e31;font-weight:600;animation:results-in .18s ease-out}#alert-status.confirmed::before{content:'✓ ';font-weight:bold}
+@media(prefers-reduced-motion:reduce){#send-alerts[aria-busy=true]::before{animation:none}}

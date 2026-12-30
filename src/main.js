@@ -78,7 +78,14 @@ function openInbox(){
   if(send)send.onclick=async()=>{
     const status=modal.querySelector('#alert-status');
     send.disabled=true;
-    try{status.textContent=await sendPracticeAlerts()}catch{status.textContent='Could not send. Check Android notification settings and retry.'}finally{send.disabled=false}
+    send.setAttribute('aria-busy','true');
+    send.textContent='Sending…';
+    status.classList.remove('confirmed');status.textContent='';
+    try{
+      const result=await sendPracticeAlerts();
+      status.textContent=result.message;
+      status.classList.toggle('confirmed',result.sent);
+    }catch{status.textContent='Could not send. Check Android notification settings and retry.'}finally{send.disabled=false;send.removeAttribute('aria-busy');send.textContent='Send test notifications'}
   };
   modal.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
 }
@@ -102,7 +109,14 @@ function render(){
  app.querySelector('.profile').onclick=settings;
  if(dash)app.querySelector('.how').onclick=help;
  if(!state.id)app.querySelector('#retry').onclick=boot;
- app.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
- app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>detail(+b.dataset.id));
+ const grid=app.querySelector('.grid');
+ grid.onclick=e=>{const card=e.target.closest('[data-id]');if(card)detail(+card.dataset.id)};
+ const filters=app.querySelectorAll('[data-filter]');
+ filters.forEach(b=>b.onclick=()=>{
+   if(filter===b.dataset.filter)return;
+   filter=b.dataset.filter;
+   filters.forEach(tab=>{const selected=tab===b;tab.classList.toggle('active',selected);tab.setAttribute('aria-pressed',String(selected))});
+   grid.innerHTML=cards();grid.classList.add('filtered');
+ });
 }
 async function boot(){try{state=await load();render()}catch{state={id:null,counts:[]};filter=screen==='rewards'?'Reward ready':'All cards';render()}}boot();if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
