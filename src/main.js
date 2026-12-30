@@ -55,14 +55,15 @@ function profilePage(totals){
   return `<main class="member-profile"><h1 tabindex="-1">My profile</h1>
     <section class="member-identity"><span class="member-avatar" aria-hidden="true">${I('user-round')}</span><div><small>TABLE CLUB MEMBERSHIP</small><h2>${live?'Café member':'Guest member'}</h2><p>${state.id?'Member ID · '+state.id.slice(0,8).toUpperCase():'Wallet unavailable'}</p></div></section>
     <div class="member-stats"><div><strong>${state.id?totals.stamps:'—'}</strong>Stamps</div><div><strong>${state.id?totals.rewards:'—'}</strong>Rewards ready</div></div>
-    <div class="profile-actions">${profileOrdersAction(I('tickets'))}<button type="button" data-settings aria-haspopup="dialog">${I('settings')} Settings</button></div></main>`;
+    <hr class="profile-divider">
+    <div class="profile-actions">${profileOrdersAction(I('tickets'))}<button type="button" data-settings aria-haspopup="dialog">${I('settings')} Settings</button></div>
+    <section class="profile-stamp-guide"><h2>How stamps work</h2><p>Each paid item earns a stamp on its own card. Collect six stamps for the same item to earn one free. Claim your reward within three days.</p></section></main>`;
 }
 function showPreferences(){
   panel('Preferences','MY PROFILE / SETTINGS',`<p>Changes are saved on this device.</p>
     <div class="pref-group"><label><span><strong>Reduce motion</strong><em>Skip app animations on this device.</em></span><input type="checkbox" role="switch" data-pref="reduceMotion" ${enabled('reduceMotion')?'checked':''}></label>
     ${Capacitor.getPlatform()==='android'?`<label><span><strong>Touch feedback</strong><em>Feel a tick when refresh is ready and feedback when actions finish.</em></span><input type="checkbox" role="switch" data-pref="haptics" ${localStorage.getItem(prefKey('haptics'))!=='off'?'checked':''}></label>`:''}
     <label><span><strong>Hide unread badge</strong><em>Hide the number on the bell. Phone alerts stay the same.</em></span><input type="checkbox" role="switch" data-pref="hideBadge" ${enabled('hideBadge')?'checked':''}></label></div>
-    <details class="stamp-guide"><summary>How stamps work</summary><p>Show your QR at the counter. Each paid item earns a stamp on its own card. Collect six stamps to claim one more of that item.</p></details>
     `);
   modal.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
     localStorage.setItem(prefKey(input.dataset.pref),input.checked?'on':'off');
