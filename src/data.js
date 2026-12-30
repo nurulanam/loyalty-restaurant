@@ -2,7 +2,7 @@ export {progress} from "./progress.mjs";
 import {cafeMenu} from './cafe-menu.mjs';
 import {finishOrder,placeReward} from './order-ledger.mjs';
 export const live=import.meta.env.MODE !== 'usb' && !!import.meta.env.VITE_SUPABASE_URL;
-export const items=live?[['House Cappuccino','Coffee','coffee','/item-0.webp'],['Butter Croissant','Bakery','croissant','/item-1.webp'],['Iced Matcha','Tea','leaf','/item-2.webp']]:cafeMenu.products.map(p=>[p.name,p.category,({Drinks:'coffee',Snacks:'croissant',Other:'ticket',Desserts:'gift'})[p.category],p.image]);
+export const items=live?[['House Cappuccino','Coffee','coffee','/item-0.webp'],['Butter Croissant','Bakery','croissant','/item-1.webp'],['Iced Matcha','Tea','leaf','/item-2.webp']]:cafeMenu.products.map(p=>[p.name,p.category,({Drinks:'coffee',Snacks:'croissant','Coffee beans':'coffee',Desserts:'gift'})[p.category],p.image]);
 const balanceKey='tableclub.preview.stamps.v1';
 const readBalances=()=>JSON.parse(localStorage.getItem(balanceKey)||'{"1":4,"2":2,"3":6}');
 const ledgerKey='tableclub.preview.orders.v1';

@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {categoryOf,menuCategories} from '../src/menu-categories.mjs';import {cafeMenu} from '../src/cafe-menu.mjs';
+test('menu tabs follow café sections rather than product insertion order',()=>{assert.deepEqual(menuCategories([...cafeMenu.products].reverse()),['All','Drinks','Snacks','Desserts','Coffee beans']);assert.deepEqual(cafeMenu.products.filter(p=>categoryOf(p)==='Desserts').map(p=>p.name),['Dark Chocolate Brownie']);});
+test('category aliases share one filter and fallback goes last',()=>{assert.deepEqual(menuCategories(['Others',' Dessert ','DESSERTS','Meals',null].map(category=>({category}))),['All','Desserts','Meals','Other']);});
