@@ -12,7 +12,7 @@ public class WalletLaunch extends Plugin {
         getActivity().runOnUiThread(() -> getBridge().getWebView().postVisualStateCallback(1,
             new android.webkit.WebView.VisualStateCallback() {
                 @Override public void onComplete(long id) {
-                    ((MainActivity) getActivity()).walletReady = true;
+                    ((MainActivity) getActivity()).releaseLaunch();
                     call.resolve();
                 }
             }));

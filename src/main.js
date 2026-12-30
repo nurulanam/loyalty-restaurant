@@ -246,7 +246,12 @@ async function boot(){
 // Launch presentation is independent of network latency; never hold up the wallet.
 const launch=document.querySelector('#brew-launch');
 function finishLaunch(){launch.remove();app.inert=false;const dock=document.querySelector('.dock');if(dock)dock.inert=false;document.documentElement.classList.add('wallet-open')}
-boot();
+boot().catch(error=>{
+  console.error('Wallet startup failed', error);
+  finishLaunch();
+  app.innerHTML='<main><h1>Wallet couldn’t open</h1><p>Your membership has not been reset.</p><button class="qr" id="restart-wallet">Reload wallet</button></main>';
+  app.querySelector('#restart-wallet').onclick=()=>location.reload();
+});
 if(Capacitor.getPlatform()==='android'){
   // The machine is already animating in the system launch window. Reveal the
   // locally rendered wallet, not a second WebView intro or a remote-data gate.
