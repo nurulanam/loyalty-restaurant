@@ -144,6 +144,11 @@ function rewardPopup(i,rest=[],startClaim=false){
   const claim=modal.querySelector('[data-claim]');
   function beginClaim(){
     if(live){modal.close();return pass()}
+    if(!startClaim){
+      modal.className='direct-claim-sheet';
+      modal.querySelectorAll('.party-stage,small,.party-prize,.party-prize + p,.claim-countdown').forEach(el=>el.remove());
+      modal.querySelector('h2').textContent=`Claim ${name}`;
+    }
     const requestId=crypto.randomUUID();
     claim.hidden=true;claim.style.display='none';
     claim.insertAdjacentHTML('afterend',`<form class="reward-form"><fieldset class="picks tables"><legend>Which table is this reward for?</legend>${tableNumbers.map(n=>`<label><input type="radio" name="table" value="${n}" required><span>${n}</span></label>`).join('')}</fieldset><p>One free ${name}. No kitchen ticket is sent in this preview.</p><button class="qr">Place reward order</button><p role="status"></p></form>`);
