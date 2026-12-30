@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
   <!-- The left edge of this stage is the center of the actual brand icon. -->
-  <g class="delivery-walk"><g transform="translate(-10 0)">
+  <g class="delivery-walk"><g class="server-facing"><g transform="translate(-10 0)">
     <circle cx="10" cy="7" r="3.5" fill="#f1d8b6"/><path d="m11 7 2 .5m-4 1q1 2 3 0" stroke-width=".8"/>
     <path d="M6 5h9m-8 6 5 1 2 11H5z" fill="#b9c9af"/>
     <path class="delivery-leg front" d="m8 23 1 5-3 5h-2"/><path class="delivery-leg back" d="m11 23 1 5 3 5h2"/>
     <g class="delivery-arm"><path class="elastic-sleeve" d="m10 13q5 6 14 2" vector-effect="non-scaling-stroke"/><g class="pickup-hand"><circle cx="24" cy="15" r="1.7" fill="#f1d8b6"/><g class="carried-plate" stroke="#985337" fill="#f4ce90"><path d="M18 12q4-7 9 0zM17 13h12"/></g></g></g>
-  </g></g>
+  </g></g></g>
   <svg class="dining-table" x="18%" width="76" height="38" viewBox="0 0 76 38" overflow="visible">
     <!-- Two diners in chairs, with bent knees and feet beneath the table. -->
     <path d="M3 16v10h10M4 26v7m9-7v7m50-17v10H51m11 0v7m-11-7v7"/>
