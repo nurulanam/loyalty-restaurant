@@ -1,3 +1,4 @@
+import {rewardStage} from './reward-party';
 import {cafeMenu} from './cafe-menu.mjs';
 import { mountOrdering } from './ordering';
 import { inboxMessage, recordDelivery } from './practice-alerts.mjs';
@@ -118,7 +119,7 @@ function receiveAlert(id,fresh){
 }
 function rewardPopup(i,rest=[]){
   const [name,,,photo]=items[i],balance=state.counts[i];
-  sheet(`<div class="reward-burst" aria-hidden="true">${I('gift')}</div><small>TABLE CLUB / SIX STAMP REWARD</small><h2>Hooray! A free ${name}.</h2><img class="detailimg" src="${photo}" alt=""><p>${balance} stamps on this card. Claim one ${name} for six stamps; keep the rest for your next reward.</p><button class="qr" data-claim>${live?'Show QR to claim':'Claim reward'}</button>${rest.length?'<button class="bag-link" data-next>See next reward</button>':''}`, 'celebration-sheet');
+  sheet(`${rewardStage(photo)}<small>SIX STAMPS · REWARD UNLOCKED</small><h2>Hooray!</h2><p class="party-prize">A free ${name} for you.</p><p>${balance} stamps on this card. Claim one ${name} for six stamps; keep the rest for your next reward.</p><button class="qr" data-claim>${live?'Show QR to claim':'Claim reward'}</button>${rest.length?'<button class="bag-link" data-next>See next reward</button>':''}`, 'celebration-sheet');
   modal.querySelector('[data-next]')?.addEventListener('click',()=>{modal.close();rewardPopup(rest[0],rest.slice(1))});
   modal.querySelector('[data-claim]').onclick=async e=>{e.currentTarget.disabled=true;modal.close();if(live)return pass();const claimed=claimPreview(i);state=await load();render();if(!claimed)return; pulse('success');sheet(`<small>TABLE CLUB / REWARD</small><h2>Reward claimed</h2><p>One ${name} claimed in your preview wallet. ${state.counts[i]} stamps remain on this card.</p><button class="qr">${rest.length?'See next reward':'Done'}</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();if(rest.length)rewardPopup(rest[0],rest.slice(1))}};
 }
