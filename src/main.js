@@ -42,7 +42,22 @@ const options=['All cards','In progress','Reward ready'];
 function visit(next, selected='All cards') {
   screen=next;filter=selected;render();window.scrollTo(0,0);
 }
-function navItem(name,label,icon){return `<button data-screen="${name}" ${screen===name?'aria-current="page"':''}>${I(icon)}<span>${label}</span></button>`}
+// Keep navigation mounted so selection animates between screens, not on every render.
+function updateDock(){
+  let dock=document.querySelector('.dock');
+  if(!dock){
+    dock=document.createElement('nav');dock.className='dock';dock.setAttribute('aria-label','Wallet navigation');
+    const tab=(id,label,icon)=>`<button data-screen="${id}"><i aria-hidden="true">${I(icon)}</i><span>${label}</span></button>`;
+    dock.innerHTML=`<div class="dock-track" aria-hidden="true"><i></i></div>${tab('dashboard','Dashboard','store')}<button class="scan" aria-haspopup="dialog"><i aria-hidden="true">${I('qr-code')}</i><span>My QR</span></button>${tab('rewards','Rewards','tickets')}`;
+    app.after(dock);
+    dock.onclick=e=>{const btn=e.target.closest('button');if(!btn||btn.disabled)return;if(btn.dataset.screen)visit(btn.dataset.screen,btn.dataset.screen==='rewards'?'Reward ready':'All cards');else pass()};
+  }
+  dock.dataset.active=screen;
+  for(const btn of dock.querySelectorAll('[data-screen]')){
+    if(btn.dataset.screen===screen)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+  }
+  dock.querySelector('.scan').disabled=!state.id;
+}
 function help(){sheet('<small>THE REGULARS GUIDE</small><h2>How stamps work</h2><p>1. Order one of the three house favorites.</p><p>2. Show your member QR at the counter. Each paid item earns a stamp on its own card.</p><p>3. Six stamps earn one more of that item. Show your QR to staff to claim it.</p>')}
 // Local practice messages only; never imply a real offer or credit a balance.
 const inboxKey='tableclub.practice.inbox.v1.seen';
@@ -79,10 +94,9 @@ function render(){
  ${!state.id?'<div class="status"><div><strong>Member wallet offline</strong><br>Browse the menu or retry to load your stamps.</div><button id="retry">Retry</button></div>':''}
  ${dash?`<section class="hero"><div class="heroText"><small>✦ &nbsp; ${!live?'PRACTICE SCORECARD':'MEMBER SCORECARD'}</small><h2>${state.id?totals.stamps:'—'} <em>stamps</em></h2><p>Your current balance across all three cards.</p><div class="metrics"><div><b>${state.id?totals.rewards:'—'}</b> Rewards ready</div><div><b>${state.id?totals.collecting:'—'}</b> Cards collecting</div></div><button class="how">How it works ${I('arrow-up-right')}</button></div><div class="seal" aria-hidden="true"><b>TABLE CLUB</b>${I('coffee')}<small>CAFÉ REGULAR</small></div></section>`:''}
  <div class="collection"><div><div class="eyebrow">${dash?'FROM THE COUNTER':'READY TO CLAIM'}</div><h2>${dash?'Your stamp cards':'Reward cards'} <sup>${dash?'03':state.id?ready:'—'}</sup></h2></div>${dash?`<div class="filters">${(state.id?options:[options[0]]).map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}">${f}${f==='Reward ready'?` <b>${ready}</b>`:''}</button>`).join('')}</div>`:''}</div>
- <div class="grid">${!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="note">${I('stamp')} ${mode}${live?'':' · Sample stamps only'}</div></main>
- <nav class="dock" aria-label="Wallet navigation">${navItem('dashboard','Dashboard','grid-2x2')}<button class="scan" ${state.id?'':'disabled'}><i>${I('scan-qr-code')}</i><span>My QR</span></button>${navItem('rewards','Rewards','gift')}</nav>`;
+ <div class="grid">${!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="note">${I('stamp')} ${mode}${live?'':' · Sample stamps only'}</div></main>`;
  app.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>visit(b.dataset.screen,b.dataset.screen==='rewards'?'Reward ready':'All cards'));
- app.querySelector('.scan').onclick=pass;
+ updateDock();
  app.querySelector('.inbox').onclick=openInbox;
  app.querySelector('.help').onclick=help;
  app.querySelector('.profile').onclick=settings;
