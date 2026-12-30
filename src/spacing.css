@@ -74,3 +74,15 @@ header .brand { min-width: 48px; min-height: 48px; justify-content: center; }
 .wallet-metrics dt { font-size: .9375rem; overflow-wrap: normal; }
 .wallet-metrics svg { flex-shrink: 0; color: #dfe7c7; }
 .wallet-metrics dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Trim vertical rhythm, not the page gutters, touch targets or dock clearance. */
+.dashboard { --section-gap: clamp(1rem, 2.2vw, 1.5rem); }
+.dashboard h1 { margin-block: var(--s1); }
+.dashboard .wallet-summary { padding-block: var(--s4); gap: var(--s3) var(--s4); }
+.dashboard .stamp-total { flex-basis: max-content; }
+.dashboard .wallet-metrics > div { padding-block: var(--s2); }
+.dashboard .collection { margin-bottom: var(--s3); gap: var(--s2); }
+.dashboard .card section { padding-block: var(--s4); }
+.dashboard .card h3 + .stamps { margin-block: var(--s3); }
+@media (max-width: 46.875rem) {
+  .dashboard .photo { height: clamp(144px, 40vw, 180px); }
+}
