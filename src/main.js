@@ -109,6 +109,18 @@ function openInbox(){
   modal.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
 }
 function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/item-${i}.webp" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
+// Keep scene space in document flow (main padding) so fading cannot move the
+// scroll threshold. The navigation controls remain sticky and usable.
+let scrollFrame=0;
+function syncCafeFade(){
+  scrollFrame=0;
+  const fraction=Math.min(1,Math.max(0,window.scrollY/48));
+  const root=document.documentElement;
+  root.style.setProperty('--scene-opacity',String(1-fraction));
+  root.toggleAttribute('data-cafe-hidden',fraction===1);
+}
+window.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(syncCafeFade)},{passive:true});
+syncCafeFade();
 function prepareDiningRoom(stage){
   const first=stage.querySelector('.dining-table');
   const seats=[first,...['44%','70%'].map(x=>{

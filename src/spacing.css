@@ -101,8 +101,15 @@ body {
   body { background-image: none; }
 }
 /* Paper-toned header dissolves into the page; the café sketch is decorative. */
-header { border-bottom: 0; background: linear-gradient(to bottom, #faf6eef5 0%, #f8f4ece8 66%, #f8f4ec99 100%); backdrop-filter: blur(8px); }
-.cafe-divider { display: block; position: relative; z-index: 1; color: #73604d; pointer-events: none; }
+/* Only the controls have a readable backing. The scene shares the actual page
+   paper, rather than a blurred rectangular layer with a visible bottom edge. */
+header { border: 0; background: transparent; backdrop-filter: none; isolation: isolate; }
+header::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0 0 -16px; background: linear-gradient(to bottom, #faf6effa, #faf6eff5 66%, #faf6efb0 80%, transparent); }
+.cafe-divider { display: block; position: absolute; top: 100%; inset-inline: 0; color: #73604d; pointer-events: none; opacity: var(--scene-opacity,1); }
+header + main { padding-top: calc(var(--section-gap) + 38px); }
+header .pull-cue { top: calc(100% + 44px); }
+html[data-cafe-hidden] .cafe-divider { visibility: hidden; }
+html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important; }
 /* Match the header container and start immediately below the logo's center. */
 .cafe-divider > svg { display: block; box-sizing: content-box; width: calc(min(100%,1220px) - 2 * var(--page-gutter) - 22px); margin-inline: auto; padding-left: 22px; height: 38px; overflow: visible; }
 .dining-table { mask-image: linear-gradient(to bottom, #000 68%, #000c 88%, transparent); }
