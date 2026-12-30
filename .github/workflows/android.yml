@@ -1,0 +1,65 @@
+name: Test and release Android pilot
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Ensure Android SDK 35 is installed
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+      - run: npm ci
+      - run: npm test
+      - run: npm run android
+      - run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        working-directory: android
+      - name: Verify installable APK and bundled wallet
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Table-Club.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Table-Club.apk
+          python3 tests/check_apk.py Table-Club.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: table-club-apk
+          path: Table-Club.apk
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: table-club-apk
+      - name: Publish tested APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum Table-Club.apk > Table-Club.apk.sha256
+          gh release create "pilot-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" Table-Club.apk Table-Club.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Table Club · Android pilot #${GITHUB_RUN_NUMBER}" \
+            --notes 'Debug-signed pilot for testing only. Use a test membership: installing a later build may require uninstalling this one, which removes access to anonymous membership.'

@@ -2,6 +2,14 @@
 
 Android café loyalty wallet. Every six paid purchases on **one item’s card** earn another of that item. No camera, ordering, ads, or invitation permissions.
 
+## Download the Android pilot
+
+[Download Table-Club.apk](https://github.com/nurulanam/loyalty-restaurant/releases/latest/download/Table-Club.apk) · [Release history and SHA-256 checksums](https://github.com/nurulanam/loyalty-restaurant/releases)
+
+The link becomes available after the first successful **Test and release Android pilot** workflow on `main`. Open it on an Android test phone and allow installation from your browser if prompted. This is a debug-signed pilot, not a Play Store release. Use test balances: CI runners use temporary signing keys, so a later APK may not update in place. Uninstalling loses the anonymous membership.
+
+Pull requests build and test the APK without publishing a release. Merging to `main` publishes the tested APK as a release asset. To rebuild manually, use **Actions → Test and release Android pilot → Run workflow → main**. Publication requires GitHub Actions to be allowed to write repository contents.
+
 ## Run
 
 Use Node 22 and `npm ci`. `npm run dev` opens the browser demo with sample balances (4/2/6); demo QR identities are local and cannot earn real rewards. `npm test` runs the stamp boundary tests.
