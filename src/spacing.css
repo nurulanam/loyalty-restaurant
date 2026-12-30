@@ -145,8 +145,8 @@ html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important
 
 .dining-table:not(.receiving) .diner-hand { transform: none !important; }
 
-@keyframes elastic-pickup { 0%,17%,100% { transform:scaleX(1); } 6%,11% { transform:scaleX(1.1); } }
-@keyframes follow-sleeve { 0%,17%,100% { transform:translateX(0); } 6%,11% { transform:translateX(1.4px); } }
+@keyframes elastic-pickup { 0%,17%,100% { transform:scaleX(1); } 6%,11% { transform:scaleX(var(--arm-scale,1)); } }
+@keyframes follow-sleeve { 0%,17%,100% { transform:translateX(0); } 6%,11% { transform:translateX(var(--hand-offset,0px)); } }
 @keyframes dish-lands { 0%,58%,64%,100% { transform:translateY(0); } 60% { transform:translateY(1.5px); } }
 @keyframes guest-thanks { 0%,59%,66%,73%,100% { transform:translateY(0); } 63%,70% { transform:translateY(1.8px); } }
 .dining-table:not(.receiving) :is(.table-bounce,.guest-nod) { transform:none !important; }

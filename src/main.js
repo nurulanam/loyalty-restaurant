@@ -1,3 +1,4 @@
+import { greeting } from './greeting.mjs';
 import cafeSeparator from './cafe-separator.svg?raw';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 const feedback=registerPlugin('WalletFeedback');
@@ -121,7 +122,17 @@ function syncCafeFade(){
 }
 window.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(syncCafeFade)},{passive:true});
 syncCafeFade();
+function sizePickup(stage){
+  const logo=app.querySelector('.house-mark');
+  if(!stage || !logo)return;
+  // From the shoulder to just inside the lower edge, not to the logo center.
+  const reach=Math.max(14,stage.getBoundingClientRect().top+13-logo.getBoundingClientRect().bottom+2);
+  stage.style.setProperty('--arm-scale',reach/14);
+  stage.style.setProperty('--hand-offset',`${reach-14}px`);
+}
+window.addEventListener('resize',()=>sizePickup(app.querySelector('.cafe-divider > svg')));
 function prepareDiningRoom(stage){
+  sizePickup(stage);
   const first=stage.querySelector('.dining-table');
   const seats=[first,...['44%','70%'].map(x=>{
     const table=first.cloneNode(true);table.setAttribute('x',x);stage.append(table);return table;
@@ -146,9 +157,8 @@ function render(){
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
- const mode=pending?'Loading wallet':!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
  app.innerHTML=`<header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="User settings" aria-haspopup="dialog">${I('user-round')}</button></div></div><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header>
- <main class="${dash?'dashboard':'rewards'}"><div class="eyebrow">${mode}</div><h1>${dash?'My wallet':'My rewards'}</h1><p class="intro">${!state.id?'':dash?'Show your QR at the counter to collect a stamp.':ready?(live?'Show your QR to staff to claim a free item.':'These sample rewards are for practice only.'):'Earn a free item with six purchases on the same card.'}</p>
+ <main class="${dash?'dashboard':'rewards'}"><h1>${dash?greeting():'My rewards'}</h1><p class="intro">${!state.id?'':dash?(totals.rewards ? (live?'A treat is ready for you. Show your QR to claim it.':'Your sample reward is ready. Take a look in Rewards.') : 'Stopping by today? Show your QR to collect a stamp.'):ready?(live?'Show your QR to staff to claim a free item.':'These sample rewards are for practice only.'):'Earn a free item with six purchases on the same card.'}</p>
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
  ${dash&&state.id?`<section class="wallet-summary" aria-label="Wallet balance"><div class="stamp-total"><span>${I('stamp')} Stamp balance</span><strong>${totals.stamps}</strong></div><div class="wallet-metrics"><button type="button" data-summary="ready"><span>${I('gift')}<b>${totals.rewards}</b>${I('arrow-right')}</span>Rewards ready</button><button type="button" data-summary="progress"><span>${I('wallet-cards')}<b>${totals.collecting}</b>${I('arrow-right')}</span>In progress</button></div></section>`:''}
@@ -202,3 +212,5 @@ async function boot(){
  finally{loading=false;render()}
 }
 boot();if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
+
+document.addEventListener('visibilitychange',()=>{const heading=app.querySelector('.dashboard h1');if(!document.hidden&&heading)heading.textContent=greeting()});
