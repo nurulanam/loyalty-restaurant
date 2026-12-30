@@ -3,7 +3,10 @@
   <g class="delivery-walk"><g class="server-facing"><g transform="translate(-10 0)">
     <circle cx="10" cy="7" r="3.5" fill="#f1d8b6"/><path d="m11 7 2 .5m-4 1q1 2 3 0" stroke-width=".8"/>
     <path d="M6 5h9m-8 6 5 1 2 11H5z" fill="#b9c9af"/>
-    <path class="delivery-leg front" d="m8 23 1 5-3 5h-2"/><path class="delivery-leg back" d="m11 23 1 5 3 5h2"/>
+    <!-- Local joint coordinates: thigh → knee → shin and forward-pointing shoe. -->
+    <g transform="translate(11 23)" opacity=".73"><g class="thigh rear"><path d="M0 0v5"/><g transform="translate(0 5)"><path class="shin" d="M0 0v5h2"/></g></g></g>
+    <g transform="translate(8 23)"><g class="thigh"><path d="M0 0v5"/><g transform="translate(0 5)"><path class="shin" d="M0 0v5h2"/></g></g></g>
+    <g transform="translate(8 13)"><g class="free-arm"><path d="M0 0l-1 5"/><g transform="translate(-1 5)"><g class="forearm"><path d="M0 0l2 4"/><circle cx="2" cy="4" r="1" fill="#f1d8b6"/></g></g></g></g>
     <g class="delivery-arm"><path class="elastic-sleeve" d="m10 13q5 6 14 2" vector-effect="non-scaling-stroke"/><g class="pickup-hand"><circle cx="24" cy="15" r="1.7" fill="#f1d8b6"/><g class="carried-plate" stroke="#985337" fill="#f4ce90"><path d="M18 12q4-7 9 0zM17 13h12"/></g></g></g>
   </g></g></g>
   <svg class="dining-table" x="18%" width="76" height="38" viewBox="0 0 76 38" overflow="visible">

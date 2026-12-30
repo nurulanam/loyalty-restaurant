@@ -115,16 +115,21 @@ html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important
 .dining-table { mask-image: linear-gradient(to bottom, #000 68%, #000c 88%, transparent); }
 .elastic-sleeve { transform-origin: 10px 13px; }
 .delivery-arm { transform-origin: 10px 13px; }
-.delivery-leg { transform-origin: 10px 23px; }
+/* Fade joint excursions to zero while the server is standing at either end. */
+@property --stride { syntax: '<number>'; inherits: true; initial-value: 0; }
+.delivery-walk { --stride: 0; --step-cycle: 1.25s; }
 .diner-hand { transform-origin: 10px 16px; }
 .carried-plate, .served-plate { opacity: 0; }
 .dining-table:not(.receiving) .served-plate { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.quiet-motion) .delivery-walk { animation: walk-to-table var(--round, 15s) linear infinite; }
+  html:not(.quiet-motion) .delivery-walk { animation: walk-to-table var(--round, 15s) linear infinite, stride-envelope var(--round, 15s) linear infinite; }
   html:not(.quiet-motion) .server-facing { animation: face-route var(--round,15s) ease-in-out infinite; }
   html:not(.quiet-motion) .delivery-arm { animation: reach-to-logo var(--round, 15s) ease-in-out infinite; }
-  html:not(.quiet-motion) .delivery-leg { animation: waiter-step .82s ease-in-out infinite alternate; }
-  html:not(.quiet-motion) .delivery-leg.back { animation-direction: alternate-reverse; }
+  html:not(.quiet-motion) .thigh { animation: hip-step var(--step-cycle) ease-in-out infinite; }
+  html:not(.quiet-motion) .shin { animation: knee-step var(--step-cycle) ease-in-out infinite; }
+  html:not(.quiet-motion) :is(.thigh.rear,.thigh.rear .shin) { animation-delay: -.625s; }
+  html:not(.quiet-motion) .free-arm { animation: shoulder-swing var(--step-cycle) ease-in-out infinite; }
+  html:not(.quiet-motion) .forearm { animation: elbow-flex var(--step-cycle) ease-in-out infinite; }
   html:not(.quiet-motion) .elastic-sleeve { animation: elastic-pickup var(--round) ease-in-out infinite; }
   html:not(.quiet-motion) .pickup-hand { animation: follow-sleeve var(--round) ease-in-out infinite; }
   html:not(.quiet-motion) .table-bounce { animation: dish-lands var(--round) ease-out infinite; }
@@ -136,8 +141,12 @@ html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important
 }
 @keyframes walk-to-table { 0%,18%,97%,100% { transform: translateX(0); } 54%,66% { transform: translateX(calc(var(--destination,18%) + 14px)); } }
 @keyframes face-route { 0%,62%,100% { transform: scaleX(1); } 65%,97% { transform: scaleX(-1); } }
-@keyframes reach-to-logo { 0%,17%,100% { transform: rotate(0); } 6%,11% { transform: rotate(-94deg); } }
-@keyframes waiter-step { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes reach-to-logo { 0%,17%,100% { transform: rotate(0); } 6%,11% { transform: rotate(-94deg); } 55%,65% { transform: rotate(0); } 60% { transform: rotate(12deg); } }
+@keyframes stride-envelope { 0%,18%,54%,66%,97%,100% { --stride: 0; } 20%,52%,68%,95% { --stride: 1; } }
+@keyframes hip-step { 0%,100% { transform: rotate(calc(-28deg * var(--stride))); } 50% { transform: rotate(calc(26deg * var(--stride))); } }
+@keyframes knee-step { 0%,35%,100% { transform: rotate(calc(5deg * var(--stride))); } 70% { transform: rotate(calc(52deg * var(--stride))); } }
+@keyframes shoulder-swing { 0%,100% { transform: rotate(calc(24deg * var(--stride))); } 50% { transform: rotate(calc(-24deg * var(--stride))); } }
+@keyframes elbow-flex { 0%,100% { transform: rotate(calc(-9deg * var(--stride))); } 55% { transform: rotate(calc(-32deg * var(--stride))); } }
 @keyframes carry-meal { 0%,7%,60%,100% { opacity: 0; } 9%,58% { opacity: 1; } }
 @keyframes set-table { 0%,58%,100% { opacity: 0; } 60%,92% { opacity: 1; } }
 @keyframes accept-meal { 0%,52%,67%,100% { transform: rotate(0); } 57%,62% { transform: rotate(-18deg); } }
