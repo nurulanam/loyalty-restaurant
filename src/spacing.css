@@ -46,3 +46,7 @@ main h1 { margin-block: var(--s2); }
   :root { --page-gutter: var(--s8); --section-gap: var(--s8); --inset: var(--s6); }
   .grid { gap: var(--s6); }
 }
+/* Only unknown balances shimmer; menu photos and labels are already bundled. */
+.placeholder{height:1rem;width:min(100%,14rem);margin-block:var(--s4);border-radius:1rem;background:linear-gradient(100deg,#e3e6dd 25%,#f3f4ed 45%,#e3e6dd 65%);background-size:240% 100%;animation:wallet-shimmer 1.4s ease-in-out infinite}.pending-card:hover{transform:none}.empty-cards p{margin:var(--s2) 0 var(--s4)}
+@keyframes wallet-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.placeholder{animation:none}}

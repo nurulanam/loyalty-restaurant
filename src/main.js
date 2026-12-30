@@ -6,7 +6,7 @@ import { bindPull } from './pull.mjs';
 import { score } from './progress.mjs';
 import { androidAlerts, sendPracticeAlerts } from './phone-alerts';
 
-import './style.css';import './spacing.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state,filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;const title=modal.querySelector('h2');if(title){title.id ||= "sheet-title";modal.setAttribute("aria-labelledby",title.id)}modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
+import './style.css';import './spacing.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state={id:null,counts:[]},filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;const title=modal.querySelector('h2');if(title){title.id ||= "sheet-title";modal.setAttribute("aria-labelledby",title.id)}modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
   if(!state.id)return;
   sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="pass-body"><small>TABLE CLUB / MEMBER PASS</small><h2 id="pass-title">My QR code</h2><p>${live?'Let staff scan this code to add a stamp or redeem a reward.':'Use this sample code to test scanning. It won’t add real stamps.'}</p><div class="pass-code"><canvas role="img" aria-label="Your scannable member QR code"></canvas></div><div class="pass-id">${live?'Member':'Practice member'} · ${state.id.slice(0,8).toUpperCase()}</div><button class="pass-done">Close pass</button></div>`, 'pass-sheet');
   modal.setAttribute('aria-labelledby','pass-title');
@@ -46,7 +46,7 @@ function settings(){
     const bell=app.querySelector('.inbox');bell.innerHTML=bellContent();bell.setAttribute('aria-label',bellLabel());
   });
 }
-function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if(filter!=='All cards'&&(filter==='Reward ready')!==(n===6))return '';return `<button class="card c${i}" data-id="${i}" aria-label="View ${name} card: ${n===null?'balance unavailable':n===6?'reward ready':`${n} of 6 stamps`}"><div class="photo"><img src="/item-${i}.webp" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<p class="empty-cards">No rewards yet. Collect six stamps on one card to earn a free item.</p>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
+function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){if(loading&&!state.id)return items.map(([name,cat],i)=>`<article class="card pending-card"><div class="photo"><img src="/item-${i}.webp" alt=""><b>${cat}</b></div><section><h3>${name}</h3><div class="placeholder" aria-hidden="true"></div></section></article>`).join('');return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if((filter==='Reward ready'&&n!==6)||(filter==='In progress'&&!(n>0&&n<6)))return '';return `<button class="card c${i}" data-id="${i}" aria-label="View ${name} card: ${n===null?'balance unavailable':n===6?'reward ready':`${n} of 6 stamps`}"><div class="photo"><img src="/item-${i}.webp" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<div class="empty-cards"><strong>Your first reward starts with one stamp.</strong><p>Collect six stamps on the same card to earn a free item.</p><button class="qr" data-browse>Browse stamp cards</button></div>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
 let screen='dashboard';
 const options=['All cards','In progress','Reward ready'];
 function visit(next, selected='All cards') {
@@ -105,13 +105,16 @@ function render(){
  const dash=screen==='dashboard';
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
- const mode=!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
+ const pending=loading&&!state.id;
+ const mode=pending?'Loading wallet':!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
  app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><img class="house-mark" src="/table-club.webp" alt="">Table Club</button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Settings">${I('settings')}</button></div></div></header>
  <main><div class="pull-cue" hidden></div><div class="eyebrow">${mode}</div><h1>${dash?'My wallet':'My rewards'}</h1><p class="intro">${!state.id?'':dash?'Show your QR at the counter to collect a stamp.':ready?(live?'Show your QR to staff to claim a free item.':'These sample rewards are for practice only.'):'Earn a free item with six purchases on the same card.'}</p>
- ${!state.id?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
+ ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
+ ${pending?'<p role="status">Loading your stamps…</p>':''}
  ${dash&&state.id?`<section class="balance-strip" aria-label="Wallet balance"><div><strong>${totals.stamps}</strong><span>Total stamps</span></div><div><strong>${totals.rewards}</strong><span>Rewards ready</span></div><div><strong>${totals.collecting}</strong><span>Cards in progress</span></div></section>`:''}
  <div class="collection"><h2>${dash?'Stamp cards':'Ready to claim'}</h2>${dash?`<div class="filters">${(state.id?options:[options[0]]).map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}">${f}${f==='Reward ready'?` <b>${ready}</b>`:''}</button>`).join('')}</div>`:''}</div>
- <div class="grid">${!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="refresh-row"><button id="refresh-wallet">Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`;
+ ${dash&&state.id&&totals.stamps===0?'<p class="empty-cards">Your cards are ready. Show your QR with your first eligible purchase to start collecting stamps.</p>':''}
+ <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="refresh-row"><button id="refresh-wallet" ${loading?'disabled':''}>Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`;
  app.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>visit(b.dataset.screen,b.dataset.screen==='rewards'?'Reward ready':'All cards'));
  updateDock();
  const refresh=async()=>{
@@ -125,9 +128,9 @@ function render(){
  app.querySelector('.inbox').onclick=openInbox;
  app.querySelector('.help').onclick=help;
  app.querySelector('.profile').onclick=settings;
- if(!state.id)app.querySelector('#retry').onclick=boot;
+ app.querySelector('#retry')?.addEventListener('click',boot);
  const grid=app.querySelector('.grid');
- grid.onclick=e=>{const card=e.target.closest('[data-id]');if(card)detail(+card.dataset.id)};
+ grid.onclick=e=>{if(e.target.closest('[data-browse]'))return visit('dashboard');const card=e.target.closest('[data-id]');if(card)detail(+card.dataset.id)};
  const filters=app.querySelectorAll('[data-filter]');
  filters.forEach(b=>b.onclick=()=>{
    if(filter===b.dataset.filter)return;
@@ -137,4 +140,12 @@ function render(){
  });
 }
 let loading=false;
-async function boot(){if(loading)return;loading=true;try{state=await load();render()}catch{state={id:null,counts:[]};filter=screen==='rewards'?'Reward ready':'All cards';render()}finally{loading=false}}boot();if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
+async function boot(){
+ if(loading)return;
+ loading=true;
+ if(!state.id)render();
+ try{state=await load()}
+ catch{state={id:null,counts:[]};filter=screen==='rewards'?'Reward ready':'All cards'}
+ finally{loading=false;render()}
+}
+boot();if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
