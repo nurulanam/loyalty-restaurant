@@ -33,8 +33,9 @@ const sheet=document.createElement('section');sheet.className='order-sheet order
 let navigate;
 export function mountOrderPage(node){node.append(sheet)}
 function backToMenu(){navigate('dashboard');const menu=document.querySelector('.cafe-order');menu?.scrollIntoView({block:'start'});menu?.querySelector('button')?.focus({preventScroll:true})}
-function display(title,markup){
-  sheet.setAttribute('aria-label',title);sheet.innerHTML=`<button class="bag-link order-back">← Café menu</button>${markup.replace('<h2>','<h1 tabindex="-1">').replace('</h2>','</h1>')}`;
+function display(title,markup,inlineHeader=false){
+  const back='<button class="bag-link order-back">← Café menu</button>';
+  sheet.setAttribute('aria-label',title);sheet.innerHTML=inlineHeader?`<div class="orders-title"><h1 tabindex="-1">${esc(title)}</h1>${back}</div>${markup}`:`${back}${markup.replace('<h2>','<h1 tabindex="-1">').replace('</h2>','</h1>')}`;
   sheet.querySelector('.order-back').onclick=backToMenu;
   if(!sheet.isConnected)navigate('order');window.scrollTo(0,0);sheet.querySelector('h1')?.focus({preventScroll:true});
 }
@@ -56,7 +57,11 @@ function paint(){
   };
 }
 function showOrders(){
-  const orders=orderHistory();display('My orders',`<small>TABLE CLUB</small><h2>My orders</h2>${orders.map(o=>`<article class="history-order"><h3>Table ${esc(o.table)} · ${esc(new Date(o.at).toLocaleDateString())}</h3><small>${esc(new Date(o.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))} · Completed</small><ul>${o.lines.map(l=>`<li><span>${esc(l.qty)} × ${esc(l.name)}<br><small>${esc(l.details)}</small></span>${o.earned?`<b>+${esc(l.qty)} stamps</b>`:''}</li>`).join('')}</ul><strong>${money(o.lines.reduce((n,l)=>n+l.qty*l.unit,0))}</strong></article>`).join('')||'<p>No orders yet. Your completed table orders will appear here.</p>'}`);
+  const rows=orderHistory().map(o=>{
+    const at=new Date(o.at),status=o.status==='delivered'?'Delivered':'Completed';
+    return `<article class="history-order"><span class="order-status">${status}</span><ul>${o.lines.map(l=>`<li><strong>${esc(l.qty)} × ${esc(l.name)}</strong>${l.details?`<span>${esc(l.details)}</span>`:''}${o.earned?`<span>+${esc(l.qty)} ${l.qty===1?'stamp':'stamps'}</span>`:''}</li>`).join('')}</ul><div class="order-meta"><span>Table ${esc(o.table)} · ${esc(at.toLocaleDateString())} · ${esc(at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span><b>${money(o.lines.reduce((n,l)=>n+l.qty*l.unit,0))}</b></div></article>`;
+  });display('My orders',rows.join('')||'<p>No orders yet. Your completed table orders will appear here.</p>',true);
+
 }
 function choose(p){
   const groups=p.groups||[];
