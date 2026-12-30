@@ -56,7 +56,7 @@ header .brand { min-width: 48px; min-height: 48px; justify-content: center; }
 .about-mark { width: 64px; height: 64px; border-radius: 16px; margin-block: var(--s2); }
 .developer-credit { border-top: 1px solid #dae0d6; padding-top: var(--s2); color: #52604f; }
 .developer-credit a { display: inline-flex; align-items: center; min-height: 48px; color: #244d34; font-weight: 600; text-underline-offset: 3px; }
-.wordmark { white-space: nowrap; letter-spacing: -.055em; }
+.wordmark { white-space: nowrap; color: #19362a; font: 700 clamp(1.4rem, 3vw, 1.75rem)/1.2 Georgia, serif; letter-spacing: -.02em; }
 .wallet-summary {
   --frame: var(--s3);
   --tile-radius: .75rem;
@@ -104,8 +104,10 @@ body {
 /* Only the controls have a readable backing. The scene shares the actual page
    paper, rather than a blurred rectangular layer with a visible bottom edge. */
 header { border: 0; background: transparent; backdrop-filter: none; isolation: isolate; }
-header::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0 0 -16px; background: linear-gradient(to bottom, #faf6effa, #faf6eff5 66%, #faf6efb0 80%, transparent); }
-.cafe-divider { display: block; position: absolute; top: 100%; inset-inline: 0; color: #73604d; pointer-events: none; opacity: var(--scene-opacity,1); }
+header::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0; background: #faf6ef; box-shadow: 0 2px 8px #4433200d; }
+header > div { position: relative; z-index: 1; }
+.cafe-divider { display: block; position: absolute; top: 100%; inset-inline: 0; color: #73604d; pointer-events: none; opacity: var(--scene-opacity,1); transform: translateY(var(--scene-lift,0)); }
+
 header + main { padding-top: calc(var(--section-gap) + 38px); }
 header .pull-cue { top: calc(100% + 44px); }
 html[data-cafe-hidden] .cafe-divider { visibility: hidden; }
@@ -222,8 +224,9 @@ header::after {
   content: ''; position: absolute; inset: 0 0 -38px; z-index: -1;
   pointer-events: none;
   background: url('/cafeteria-interior.svg') center bottom / auto 100% repeat-x;
-  opacity: calc(.26 * var(--scene-opacity, 1));
-  mask-image: linear-gradient(to bottom, #000b, #000 45%, #000b 76%, transparent);
+  opacity: calc(.22 * var(--scene-opacity, 1));
+  transform: translateY(var(--scene-lift,0));
+  mask-image: linear-gradient(to bottom, transparent 25%, #0003 55%, #000 72%, transparent);
 }
 html[data-cafe-hidden] header::after { visibility: hidden; }
 @media (prefers-contrast: more), (forced-colors: active) {
@@ -242,3 +245,6 @@ main .card h3 { font-size: var(--item-title); line-height: 1.25; letter-spacing:
 .dashboard .filters { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); width: 100%; overflow-x: auto; border-radius: 18px; }
 .dashboard .filters button { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; white-space: nowrap; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s1); border-radius: 14px; font-size: .875rem; line-height: 1.25; }
 .dashboard .filters b { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.25rem; padding: 0 .25rem; flex: none; font-size: .75rem; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) { .cafe-divider, header::after { transform: none; } }
+.quiet-motion .cafe-divider,.quiet-motion header::after { transform: none; }

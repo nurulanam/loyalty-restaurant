@@ -115,9 +115,12 @@ function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/i
 let scrollFrame=0;
 function syncCafeFade(){
   scrollFrame=0;
-  const fraction=Math.min(1,Math.max(0,window.scrollY/48));
+  const fraction=Math.min(1,Math.max(0,window.scrollY/38));
   const root=document.documentElement;
-  root.style.setProperty('--scene-opacity',String(1-fraction));
+  // Match the reserved scene height so content never scrolls through stationary diners.
+  const eased=fraction*fraction*(3-2*fraction);
+  root.style.setProperty('--scene-opacity',String(1-eased));
+  root.style.setProperty('--scene-lift',`${-38*fraction}px`);
   root.toggleAttribute('data-cafe-hidden',fraction===1);
 }
 window.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(syncCafeFade)},{passive:true});
