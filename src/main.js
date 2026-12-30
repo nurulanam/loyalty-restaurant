@@ -4,7 +4,7 @@ import {rewardStage} from './reward-party';
 import {cafeMenu} from './cafe-menu.mjs';
 import { mountOrdering } from './ordering';
 import { inboxMessage, recordDelivery } from './practice-alerts.mjs';
-import { greeting } from './greeting.mjs';
+import { greeting, dashboardActivity } from './greeting.mjs';
 import cafeSeparator from './cafe-separator.svg?raw';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 const feedback=registerPlugin('WalletFeedback');
@@ -227,11 +227,12 @@ function prepareDiningRoom(stage){
 function render(keepDialog=false){
  if(modal.open&&!keepDialog)modal.close();
  const dash=screen==='dashboard';
+ const activity=dash&&state.id?dashboardActivity(state.counts,items.map(([name])=>name)):null;
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
  app.innerHTML=`<div class="wallet-surface"><header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="My profile" ${screen==='profile'?'aria-current="page"':''}>${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span>
- ${screen==='profile'?profilePage(totals):`<main class="${dash?'dashboard':'rewards'}">${dash?`<h1>${greeting()}</h1>`:'<div class="rewards-heading"><h1>My rewards</h1><button class="policy-help" aria-label="View redemption policy" aria-haspopup="dialog"><span aria-hidden="true">?</span></button></div>'}${dash?`<p class="intro">${!state.id?'':totals.rewards?(live?'A treat is ready for you. Show your QR to claim it.':'Your sample reward is ready. Take a look in Rewards.'):'Stopping by today? Show your QR to collect a stamp.'}</p>`:''}
+ ${screen==='profile'?profilePage(totals):`<main class="${dash?'dashboard':'rewards'}">${dash?`<h1>${greeting()}</h1>`:'<div class="rewards-heading"><h1>My rewards</h1><button class="policy-help" aria-label="View redemption policy" aria-haspopup="dialog"><span aria-hidden="true">?</span></button></div>'}${activity?`<button class="intro activity-link">${activity.text} ${I('arrow-right')}</button>`:''}
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
  ${dash&&state.id?`<section class="wallet-summary" aria-label="Wallet balance"><div class="stamp-total"><span>${I('stamp')} Stamp balance</span><strong>${totals.stamps}</strong></div><div class="wallet-metrics"><button type="button" data-summary="ready"><span>${I('gift')}<b>${totals.rewards}</b>${I('arrow-right')}</span>Rewards ready</button><button type="button" data-summary="progress"><span>${I('wallet-cards')}<b>${totals.collecting}</b>${I('arrow-right')}</span>In progress</button></div></section>`:''}
@@ -244,6 +245,11 @@ function render(keepDialog=false){
  prepareDiningRoom(app.querySelector('.cafe-divider > svg'));
  updateDock();
  app.querySelector('.inbox').onclick=openInbox;
+ app.querySelector('.activity-link')?.addEventListener('click',()=>{
+   if(activity.action==='rewards')visit('rewards','Reward ready');
+   else if(activity.action==='card')detail(activity.index);
+   else {const menu=app.querySelector('.cafe-order');menu.tabIndex=-1;menu.focus({preventScroll:true});menu.scrollIntoView({block:'center'})}
+ });
  app.querySelector('.profile').onclick=()=>{if(screen!=='profile'){visit('profile');app.querySelector('h1').focus({preventScroll:true})}};
  if(screen==='profile'){bindPreferences();return}
  app.querySelector('[data-summary="ready"]')?.addEventListener('click',()=>visit('rewards','Reward ready'));
@@ -318,7 +324,8 @@ if(Capacitor.getPlatform()==='android'){
 window.addEventListener('wallet:order-complete',async e=>{state=await load();render();const indices=e.detail.map(id=>cafeMenu.products.findIndex(p=>p.id===id)).filter(i=>i>=0);if(indices.length){pulse('success');rewardPopup(indices[0],indices.slice(1))}});
 if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
 
-document.addEventListener('visibilitychange',()=>{const heading=app.querySelector('.dashboard h1');if(!document.hidden&&heading)heading.textContent=greeting()});
+function updateGreeting(){if(document.hidden||screen!=='dashboard')return;const heading=app.querySelector('.dashboard h1'),text=greeting();if(heading&&heading.textContent!==text)heading.textContent=text}
+setInterval(updateGreeting,30000);document.addEventListener('visibilitychange',updateGreeting);
 
 function tickRewards(){
  if(document.hidden)return;const now=Date.now();

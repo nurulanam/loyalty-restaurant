@@ -39,7 +39,9 @@ function paint(){
   const cats=menuCategories(menu?.products||[]);
   const products=menu?.products.filter(p=>category==='All'||categoryOf(p)===category);
   const count=[...cart.values()].reduce((s,l)=>s+l.qty,0);
+  const categoryOffset=host.querySelector('.menu-categories')?.scrollLeft||0;
   host.innerHTML=`<div class="order-heading"><div><small>FROM THE COUNTER</small><h2>Café menu</h2></div>${site?(menu?`<a href="${esc(trusted(menu.orders||menu.account).href)}" target="_blank" rel="noopener">My orders</a>`:''):'<button class="bag-link" data-orders>My orders</button>'}${count?`<button class="bag-link" data-bag>Bag (${count})</button>`:''}</div>${menu?`<div class="menu-categories" role="group" aria-label="Menu categories">${cats.map((c,i)=>`<button data-cat="${i}" aria-pressed="${c===category}">${esc(c)}</button>`).join('')}</div><div class="menu-lines">${products.slice(0,limit).map(p=>`<button class="menu-item browse-item" data-p="${p.id}"><img src="${esc(photo(p))}" alt="" loading="lazy"><span class="item-text"><strong>${esc(p.name)}</strong><span>${money(p.amount)}</span></span><span aria-hidden="true">→</span></button>`).join('')||'<p>No items available.</p>'}</div>${products.length>limit?`<button class="bag-link load-menu" data-more>Load more · ${products.length-limit} remaining</button>`:''}`:error?'<p>Couldn’t load the café menu.</p><button data-retry>Retry menu</button>':'<p role="status">Loading menu…</p>'}${site&&menu?`<a href="${esc(trusted(menu.account).href)}" target="_blank" rel="noopener">My account</a>`:''}<p role="status">${esc(receipt)}</p>`;
+  const strip=host.querySelector('.menu-categories');if(strip)strip.scrollLeft=categoryOffset;
   host.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-orders'))return showOrders();
     if(b.hasAttribute('data-more')){limit+=3;paint();return}
