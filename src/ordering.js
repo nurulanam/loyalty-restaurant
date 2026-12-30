@@ -57,7 +57,14 @@ function paint(){
     else if(b.hasAttribute('data-bag'))openBag();else choose(menu.products.find(p=>p.id===Number(b.dataset.p)));
   };
 }
-function showOrders(){
+export function profileOrdersAction(icon){
+  if(!site)return `<button type="button" data-profile-orders>${icon} My orders</button>`;
+  return menu?`<a href="${esc(trusted(menu.orders||menu.account).href)}" target="_blank" rel="noopener">${icon} My orders</a>`:`<button type="button" data-profile-orders>${icon} My orders</button>`;
+}
+export function showOrders(){
+  if(site){display('My orders',`<p>Open your café account to view your orders.</p><button class="bag-link" data-store>Load account link</button>`,true);
+    const btn=sheet.querySelector('[data-store]');btn.onclick=async()=>{btn.disabled=true;await loadMenu();if(menu){btn.outerHTML=profileOrdersAction('')}else{btn.disabled=false;btn.textContent='Retry account link'}};btn.click();return}
+
   const rows=orderHistory().map(o=>{
     const at=new Date(o.at),status=o.status==='delivered'?'Delivered':'Completed';
     return `<article class="history-order"><span class="order-status">${status}</span><ul>${o.lines.map(l=>`<li><strong>${esc(l.qty)} × ${esc(l.name)}${o.reward?`<i class="order-gift" aria-hidden="true">${giftIcon}</i>`:''}</strong>${l.details?`<span${o.reward?' class="reward-detail"':''}>${esc(l.details)}</span>`:''}${o.earned?`<span>+${esc(l.qty)} ${l.qty===1?'stamp':'stamps'}</span>`:''}</li>`).join('')}</ul><div class="order-meta"><span>Table ${esc(o.table)} · ${esc(at.toLocaleDateString())} · ${esc(at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span><b>${money(o.lines.reduce((n,l)=>n+l.qty*l.unit,0))}</b></div></article>`;

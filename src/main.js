@@ -2,7 +2,7 @@ import {timeLeft} from './reward-window.mjs';
 import {tableNumbers} from './order-ledger.mjs';
 import {rewardStage} from './reward-party';
 import {cafeMenu} from './cafe-menu.mjs';
-import { mountOrdering,mountOrderPage } from './ordering';
+import { mountOrdering,mountOrderPage,profileOrdersAction,showOrders } from './ordering';
 import { inboxMessage, recordDelivery } from './practice-alerts.mjs';
 import { greeting, dashboardActivity } from './greeting.mjs';
 import cafeSeparator from './cafe-separator.svg?raw';
@@ -55,15 +55,16 @@ function profilePage(totals){
   return `<main class="member-profile"><h1 tabindex="-1">My profile</h1>
     <section class="member-identity"><span class="member-avatar" aria-hidden="true">${I('user-round')}</span><div><small>TABLE CLUB MEMBERSHIP</small><h2>${live?'Café member':'Guest member'}</h2><p>${state.id?'Member ID · '+state.id.slice(0,8).toUpperCase():'Wallet unavailable'}</p></div></section>
     <div class="member-stats"><div><strong>${state.id?totals.stamps:'—'}</strong>Stamps</div><div><strong>${state.id?totals.rewards:'—'}</strong>Rewards ready</div></div>
-    <h2>Preferences</h2><p>Saved on this device.</p>
+    <div class="profile-actions">${profileOrdersAction(I('tickets'))}<button type="button" data-settings aria-haspopup="dialog">${I('settings')} Settings</button></div></main>`;
+}
+function showPreferences(){
+  panel('Preferences','MY PROFILE / SETTINGS',`<p>Changes are saved on this device.</p>
     <div class="pref-group"><label><span><strong>Reduce motion</strong><em>Skip app animations on this device.</em></span><input type="checkbox" role="switch" data-pref="reduceMotion" ${enabled('reduceMotion')?'checked':''}></label>
     ${Capacitor.getPlatform()==='android'?`<label><span><strong>Touch feedback</strong><em>Feel a tick when refresh is ready and feedback when actions finish.</em></span><input type="checkbox" role="switch" data-pref="haptics" ${localStorage.getItem(prefKey('haptics'))!=='off'?'checked':''}></label>`:''}
     <label><span><strong>Hide unread badge</strong><em>Hide the number on the bell. Phone alerts stay the same.</em></span><input type="checkbox" role="switch" data-pref="hideBadge" ${enabled('hideBadge')?'checked':''}></label></div>
     <details class="stamp-guide"><summary>How stamps work</summary><p>Show your QR at the counter. Each paid item earns a stamp on its own card. Collect six stamps to claim one more of that item.</p></details>
-    </main>`;
-}
-function bindPreferences(){
-  app.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
+    `);
+  modal.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
     localStorage.setItem(prefKey(input.dataset.pref),input.checked?'on':'off');
     if(input.dataset.pref==='reduceMotion')applyMotion();
     if(input.dataset.pref!=='hideBadge')return;
@@ -252,7 +253,7 @@ function render(keepDialog=false){
  });
  app.querySelector('.profile').onclick=()=>{if(screen!=='profile'){visit('profile');app.querySelector('h1').focus({preventScroll:true})}};
  if(screen==='order'){mountOrderPage(app.querySelector('.commerce-page'));return}
- if(screen==='profile'){bindPreferences();return}
+ if(screen==='profile'){app.querySelector('[data-settings]').onclick=showPreferences;app.querySelector('[data-profile-orders]')?.addEventListener('click',showOrders);return}
  app.querySelector('[data-summary="ready"]')?.addEventListener('click',()=>visit('rewards','Reward ready'));
  app.querySelector('[data-summary="progress"]')?.addEventListener('click',()=>{
    const tab=app.querySelector('[data-filter="In progress"]');
