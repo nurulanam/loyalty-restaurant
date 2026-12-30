@@ -1,3 +1,4 @@
+import { bindPull } from './pull.mjs';
 import { score } from './progress.mjs';
 import { androidAlerts, sendPracticeAlerts } from './phone-alerts';
 
@@ -12,8 +13,12 @@ import './style.css';import QRCode from 'qrcode';import {items,load,live,progres
 function bindGrip(){
   const grip=modal.querySelector('.pass-grip');
   let start;
+  const reset=()=>{start=undefined;modal.style.removeProperty('translate')};
+  grip.onpointermove=e=>{if(start!==undefined)modal.style.translate=`0 ${Math.max(0,e.clientY-start)}px`};
+  grip.onlostpointercapture=reset;
+  grip.onpointercancel=reset;
   grip.onpointerdown=e=>{start=e.clientY;grip.setPointerCapture(e.pointerId)};
-  grip.onpointerup=e=>{if(e.clientY-start>45)modal.close();start=null};
+  grip.onpointerup=e=>{if(e.clientY-start>45)modal.close();reset()};
 }
 function panel(title, eyebrow, content){
   sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="panel-body"><small>${eyebrow}</small><h2 id="panel-title">${title}</h2>${content}<button class="pass-done">Done</button></div>`, 'pass-sheet preferences-panel');
@@ -97,13 +102,21 @@ function render(){
  const ready=state.counts.filter(n=>n>=6).length;
  const mode=!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
  app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><img class="house-mark" src="/table-club.webp" alt="">Table Club</button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Settings">${I('settings')}</button></div></div></header>
- <main><div class="eyebrow"><b></b> THE REGULARS CLUB</div><h1>${dash?'Loyalty dashboard':'My rewards'}<span>.</span></h1><p class="intro">${dash?'Your usual order, a little more rewarding.':'Your next treat is waiting at the counter.'}</p>
+ <main><div class="pull-cue" hidden></div><div class="eyebrow"><b></b> THE REGULARS CLUB</div><h1>${dash?'Loyalty dashboard':'My rewards'}<span>.</span></h1><p class="intro">${dash?'Your usual order, a little more rewarding.':'Your next treat is waiting at the counter.'}</p>
  ${!state.id?'<div class="status"><div><strong>Member wallet offline</strong><br>Browse the menu or retry to load your stamps.</div><button id="retry">Retry</button></div>':''}
  ${dash?`<section class="hero"><div class="heroText"><small>✦ &nbsp; ${!live?'PRACTICE SCORECARD':'MEMBER SCORECARD'}</small><h2>${state.id?totals.stamps:'—'} <em>stamps</em></h2><p>Your current balance across all three cards.</p><div class="metrics"><div><b>${state.id?totals.rewards:'—'}</b> Rewards ready</div><div><b>${state.id?totals.collecting:'—'}</b> Cards collecting</div></div><button class="how">How it works ${I('arrow-up-right')}</button></div><div class="seal" aria-hidden="true"><b>TABLE CLUB</b>${I('coffee')}<small>CAFÉ REGULAR</small></div></section>`:''}
  <div class="collection"><div><div class="eyebrow">${dash?'FROM THE COUNTER':'READY TO CLAIM'}</div><h2>${dash?'Your stamp cards':'Reward cards'} <sup>${dash?'03':state.id?ready:'—'}</sup></h2></div>${dash?`<div class="filters">${(state.id?options:[options[0]]).map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}">${f}${f==='Reward ready'?` <b>${ready}</b>`:''}</button>`).join('')}</div>`:''}</div>
- <div class="grid">${!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="note">${I('stamp')} ${mode}${live?'':' · Sample stamps only'}</div></main>`;
+ <div class="grid">${!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="note">${I('stamp')} ${mode}${live?'':' · Sample stamps only'}</div><div class="refresh-row"><button id="refresh-wallet">Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`;
  app.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>visit(b.dataset.screen,b.dataset.screen==='rewards'?'Reward ready':'All cards'));
  updateDock();
+ const refresh=async()=>{
+   if(loading)return;
+   app.querySelector('#refresh-status').textContent='Refreshing…';
+   await boot();
+   app.querySelector('#refresh-status').textContent=state.id?'Wallet refreshed.':'Unable to refresh. Check your connection.';
+ };
+ app.querySelector('#refresh-wallet').onclick=refresh;
+ bindPull(app.querySelector('main'),app.querySelector('.pull-cue'),refresh);
  app.querySelector('.inbox').onclick=openInbox;
  app.querySelector('.help').onclick=help;
  app.querySelector('.profile').onclick=settings;
@@ -119,4 +132,5 @@ function render(){
    grid.innerHTML=cards();grid.classList.add('filtered');
  });
 }
-async function boot(){try{state=await load();render()}catch{state={id:null,counts:[]};filter=screen==='rewards'?'Reward ready':'All cards';render()}}boot();if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
+let loading=false;
+async function boot(){if(loading)return;loading=true;try{state=await load();render()}catch{state={id:null,counts:[]};filter=screen==='rewards'?'Reward ready':'All cards';render()}finally{loading=false}}boot();if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
