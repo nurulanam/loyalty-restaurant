@@ -150,7 +150,7 @@ function detail(i){const n=state.counts[i];if(n>=6)return rewardPopup(i);sheet(`
 function syncCafeVisibility(){
   const root=document.documentElement;
   root.classList.toggle('has-scrolled',window.scrollY > 1);
-  root.toggleAttribute('data-cafe-hidden',window.scrollY>=38);
+  root.toggleAttribute('data-cafe-hidden',window.scrollY>=44);
 }
 window.addEventListener('scroll',syncCafeVisibility,{passive:true});
 syncCafeVisibility();

@@ -106,7 +106,7 @@ body {
 header { border: 0; background: transparent; backdrop-filter: none; isolation: isolate; }
 header::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0; background: #faf6ef; box-shadow: 0 2px 8px #4433200d; }
 header > div { position: relative; z-index: 1; }
-.cafe-divider { display: block; position: relative; isolation: isolate; z-index: 0; height: 38px; color: #73604d; pointer-events: none; }
+.cafe-divider { margin-block-start: 6px; display: block; position: relative; isolation: isolate; z-index: 0; height: 38px; color: #73604d; pointer-events: none; }
 
 /* The scene occupies its own row below the sticky toolbar. */
 header .pull-cue { top: calc(100% + 44px); }
