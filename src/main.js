@@ -52,12 +52,13 @@ function restaurantDetails(){
     <footer class="developer-credit">Developed by <a href="https://obliquecode.com" target="_blank" rel="noopener noreferrer">Oblique Code</a></footer>`);
 }
 function profilePage(totals){
-  return `<main class="member-profile"><h1 tabindex="-1">My profile</h1>
-    <section class="member-identity"><span class="member-avatar" aria-hidden="true">${I('user-round')}</span><div><small>TABLE CLUB MEMBERSHIP</small><h2>${live?'Café member':'Guest member'}</h2><p>${state.id?'Member ID · '+state.id.slice(0,8).toUpperCase():'Wallet unavailable'}</p></div></section>
+  const member=live?'Member':'Guest',shortId=state.id?.slice(0,8).toUpperCase();
+  const progress=state.counts.reduce((best,n)=>Math.max(best,n%6),0);
+  return `<main class="member-profile"><h1 tabindex="-1">My Profile</h1>
+    <section class="member-identity"><span class="member-avatar" aria-hidden="true">${I('user-round')}</span><div class="member-copy"><small>TABLE CLUB MEMBERSHIP</small><h2>${live?'Café Member':'Guest Member'}</h2>${shortId?`<button class="copy-member" data-copy aria-label="Copy member ID">Member ID: ${shortId} <span aria-hidden="true">⧉</span></button><span role="status" class="copy-status"></span>`:'<p>Wallet offline</p>'}</div><button class="membership-ticket" data-view-pass aria-haspopup="dialog" ${state.id?'':'disabled'}><span>${I('qr-code')}<small>TIER: ${member.toUpperCase()}</small></span>View Card</button></section>
     <div class="profile-actions">${profileOrdersAction(I('tickets'))}<button type="button" data-settings aria-haspopup="dialog">${I('settings')} Settings</button></div>
-    <hr class="profile-divider">
-    <div class="member-stats"><div><strong>${state.id?totals.stamps:'—'}</strong>Stamps</div><div><strong>${state.id?totals.rewards:'—'}</strong>Rewards ready</div></div>
-    <section class="profile-stamp-guide"><h2>How stamps work</h2><p>Each paid item earns a stamp on its own card. Collect six stamps for the same item to earn one free. Claim your reward within three days.</p></section></main>`;
+    <div class="member-stats"><section><strong>${state.id?totals.stamps:'—'} ${I('stamp')}</strong><span>Stamp balance</span><div class="member-meter" aria-label="Closest collecting card: ${progress} of 6 stamps"><i style="width:${progress/6*100}%"></i></div></section><section><strong>${state.id?totals.rewards:'—'} ${I('gift')}</strong><span>Rewards ready</span><button data-profile-rewards>View Rewards →</button></section></div>
+    <section class="profile-stamp-guide"><h2>How stamps work</h2><ol class="profile-steps">${[['coffee','Buy items'],['tickets','Collect 6 stamps'],['gift','Get 1 free reward']].map(([icon,text])=>`<li>${I(icon)}<span>${text}</span></li>`).join('')}</ol><p>Each paid item earns a stamp. Collect six stamps for the same item to get one free. Claim within three days.</p></section></main>`;
 }
 function showPreferences(){
   panel('Preferences','MY PROFILE / SETTINGS',`<p>Changes are saved on this device.</p>
@@ -265,7 +266,10 @@ function render(keepDialog=false){
  });
  app.querySelector('.profile').onclick=()=>{if(screen!=='profile'){visit('profile');app.querySelector('h1').focus({preventScroll:true})}};
  if(screen==='order'){mountOrderPage(app.querySelector('.commerce-page'));return}
- if(screen==='profile'){app.querySelector('[data-settings]').onclick=showPreferences;app.querySelector('[data-profile-orders]')?.addEventListener('click',showOrders);return}
+ if(screen==='profile'){app.querySelector('[data-view-pass]').onclick=pass;
+   app.querySelector('[data-profile-rewards]').onclick=()=>visit('rewards','Reward ready');
+   app.querySelector('[data-copy]')?.addEventListener('click',async()=>{const status=app.querySelector('.copy-status');try{await navigator.clipboard.writeText(state.id);status.textContent='ID copied'}catch{status.textContent='Copy unavailable'}});
+   app.querySelector('[data-settings]').onclick=showPreferences;app.querySelector('[data-profile-orders]')?.addEventListener('click',showOrders);return}
  app.querySelector('[data-summary="ready"]')?.addEventListener('click',()=>visit('rewards','Reward ready'));
  app.querySelector('[data-summary="progress"]')?.addEventListener('click',()=>{
    const tab=app.querySelector('[data-filter="In progress"]');
