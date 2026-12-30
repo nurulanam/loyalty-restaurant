@@ -21,7 +21,7 @@ android {
         debug {
             if (project.hasProperty("usbPractice")) {
                 applicationIdSuffix ".practice"
-                resValue "string", "practice_app_name", "Table Club Practice"
+                resValue "string", "practice_app_name", "Table Club"
                 manifestPlaceholders = [walletLabel: "@string/practice_app_name"]
             }
         }

@@ -12,7 +12,9 @@ add_action('rest_api_init', function(){
         foreach(wc_get_products(['status'=>'publish','type'=>'simple','limit'=>50,'orderby'=>'menu_order','order'=>'ASC']) as $p){
             if(!tc_orderable($p)) continue;
             $max=$p->get_max_purchase_quantity();
-            $products[]=['id'=>$p->get_id(),'name'=>$p->get_name(),'amount'=>(int)round(wc_get_price_to_display($p)*pow(10,$digits)), 'max'=>$max<0?20:min(20,$max),'image'=>wp_get_attachment_image_url($p->get_image_id(),'medium')?:''];
+            $terms=get_the_terms($p->get_id(),'product_cat');
+            $category=is_array($terms) && $terms ? reset($terms)->name : 'Other';
+            $products[]=['category'=>$category,'description'=>wp_strip_all_tags($p->get_short_description()),'id'=>$p->get_id(),'name'=>$p->get_name(),'amount'=>(int)round(wc_get_price_to_display($p)*pow(10,$digits)), 'max'=>$max<0?20:min(20,$max),'image'=>wp_get_attachment_image_url($p->get_image_id(),'medium')?:''];
         }
         return ['currency'=>get_woocommerce_currency(),'digits'=>$digits,'products'=>$products,'account'=>wc_get_page_permalink('myaccount')];
     }]);

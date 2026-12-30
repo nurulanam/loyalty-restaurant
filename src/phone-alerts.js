@@ -8,7 +8,7 @@ export const requestAlerts = () => LocalNotifications.requestPermissions();
 export async function schedulePracticeAlerts(openedAt) {
   if(!androidAlerts || import.meta.env.MODE!=='usb')return;
   if((await checkAlerts()).display!=='granted')return;
-  await LocalNotifications.createChannel({id:'practice-counter',name:'Practice offers and rewards',importance:3});
+  await LocalNotifications.createChannel({id:'practice-counter',name:'Café offers and rewards',importance:3});
   const notifications=upcomingPracticeAlerts(openedAt,Date.now());
   if(notifications.length)await LocalNotifications.schedule({notifications});
 }

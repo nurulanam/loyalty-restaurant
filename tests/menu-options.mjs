@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {customize,cafeMenu} from '../src/cafe-menu.mjs';
+test('coffee recipe and size determine price and separate bag lines',()=>{const p=cafeMenu.products[0],regular=customize(p,[0,0]),large=customize(p,[1,1]);assert.equal(large.unit,280);assert.equal(large.details,'Latte · Large');assert.notEqual(large.key,regular.key);assert.throws(()=>customize(p,[10,0]));});

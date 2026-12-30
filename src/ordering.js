@@ -1,11 +1,9 @@
-import {setQuantity,subtotal,basketLines} from './basket.mjs';
+import {basketLines} from './basket.mjs';
+import {cafeMenu as sample,customize} from './cafe-menu.mjs';
 import './ordering.css';
 
 const site=import.meta.env.VITE_WP_SITE?.replace(/\/+$/,'');
 const cart=new Map();
-const sample={currency:'BDT',digits:0,products:[
-  ['House Cappuccino',220],['Butter Croissant',160],['Iced Matcha',260]
-].map(([name,amount],i)=>({id:i+1,name,amount,max:20,image:`/item-${i}.webp`}))};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let menu=site?null:sample, pending=null, error=false, host, receipt='';
 const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:menu.currency,minimumFractionDigits:menu.digits,maximumFractionDigits:menu.digits}).format(n/(10**menu.digits));
@@ -25,36 +23,40 @@ async function loadMenu(){
     }catch{error=true}finally{pending=null;paint()}
   })();return pending;
 }
+let category='All';
+const sheet=document.createElement('dialog');sheet.className='order-sheet';document.body.append(sheet);
+function display(title,markup){
+  sheet.setAttribute('aria-label',title);sheet.innerHTML=`<button class="close" aria-label="Close">×</button>${markup}`;
+  sheet.querySelector('.close').onclick=()=>sheet.close();if(!sheet.open)sheet.showModal();
+}
+const categoryOf=p=>typeof p.category==='string'&&p.category?p.category:'Other';
+const total=()=>[...cart.values()].reduce((s,l)=>s+l.qty*l.unit,0);
 function paint(){
   if(!host?.isConnected)return;
-  const lines=menu?.products.map(p=>{
-    const qty=cart.get(p.id)||0,src=image(p);
-    return `<article class="menu-item">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:''}<div><h3>${esc(p.name)}</h3><span>${money(p.amount)}</span></div><div class="stepper" aria-label="Quantity of ${esc(p.name)}"><button data-step="-1" data-p="${p.id}" aria-label="Remove one ${esc(p.name)}" ${qty?'':'disabled'}>−</button><output>${qty}</output><button data-step="1" data-p="${p.id}" aria-label="Add one ${esc(p.name)}" ${qty>=p.max?'disabled':''}>+</button></div></article>`
-  }).join('');
-  const count=[...cart.values()].reduce((a,b)=>a+b,0);
-  host.innerHTML=`<div class="order-heading"><div><small>${site?'CAFÉ MENU':'PRACTICE MENU'}</small><h2>Order from the café</h2></div>${site&&menu?`<a href="${esc(trusted(menu.account).href)}" target="_blank" rel="noopener">My account</a>`:''}</div>${menu?`<p>${site?'Select your items, then finish on our secure store.':'Try a pickup order. No payment or real order will be sent.'}</p><div class="menu-lines">${lines||'<p>No items are available right now.</p>'}</div>${lines?`<button class="qr order-review" ${count?'':'disabled'}>Review order · ${count} ${count===1?'item':'items'} · ${money(subtotal(menu.products,cart))}</button>`:''}`:error?'<p>Couldn’t load the café menu.</p><button data-retry>Retry menu</button>':'<p role="status">Loading café menu…</p>'}<p role="status">${esc(receipt)}</p>`;
-}
-const review=document.createElement('dialog');review.className='order-sheet';review.setAttribute('aria-label','Review café order');document.body.append(review);
-function openReview(){
-  const selected=menu.products.filter(p=>cart.has(p.id));if(!selected.length)return;
-  const link=site?trusted(site+'/'):null;if(link)link.searchParams.set('tc_basket',basketLines(cart));
-  review.innerHTML=`<button class="close" aria-label="Close order review">×</button><small>${site?'CAFÉ ORDER':'PRACTICE PICKUP'}</small><h2>Your order</h2><ul>${selected.map(p=>`<li>${cart.get(p.id)} × ${esc(p.name)} <b>${money(p.amount*cart.get(p.id))}</b></li>`).join('')}</ul><p><strong>Subtotal: ${money(subtotal(menu.products,cart))}</strong></p>${link?`<p>Sign in or create a store account at checkout. The store confirms availability, tax, payment and fulfillment before you place your order.</p><a class="order-checkout" href="${esc(link.href)}" target="_blank" rel="noopener">Continue on store website ↗</a>`:`<form><label>Pickup name<input name="customer" required maxlength="60" pattern=".*\\S.*" autocomplete="given-name"></label><label>Pickup instructions (optional)<textarea name="note" maxlength="240"></textarea></label><p>Pickup at the counter · Pay at pickup (simulation)</p><button class="qr">Place practice order</button></form>`}`;
-  review.querySelector('.close').onclick=()=>review.close();
-  const form=review.querySelector('form');if(form)form.onsubmit=e=>{
-    e.preventDefault();const data=new FormData(form);const name=String(data.get('customer')).trim();if(!name)return;
-    receipt=`Practice order for ${name}: ${selected.map(p=>`${cart.get(p.id)} × ${p.name}`).join(', ')} · ${money(subtotal(menu.products,cart))}. ${data.get('note')?'Pickup note: '+data.get('note')+'. ':''}Nothing was sent to the café.`;
-    cart.clear();review.close();paint();
+  const cats=['All',...new Set(menu?.products.map(categoryOf)||[])];
+  const products=menu?.products.filter(p=>category==='All'||categoryOf(p)===category);
+  const count=[...cart.values()].reduce((s,l)=>s+l.qty,0);
+  host.innerHTML=`<div class="order-heading"><div><small>FROM THE COUNTER</small><h2>Café menu</h2></div>${count?`<button class="bag-link" data-bag>Bag (${count})</button>`:''}</div>${menu?`<div class="menu-categories" role="group" aria-label="Menu categories">${cats.map((c,i)=>`<button data-cat="${i}" aria-pressed="${c===category}">${esc(c)}</button>`).join('')}</div><div class="menu-lines">${products.map(p=>`<button class="menu-item browse-item" data-p="${p.id}">${image(p)?`<img src="${esc(image(p))}" alt="">`:'<span class="bean-mark" aria-hidden="true">☕</span>'}<span class="item-text"><strong>${esc(p.name)}</strong><span>${money(p.amount)}</span></span><span aria-hidden="true">→</span></button>`).join('')||'<p>No items available.</p>'}</div>`:error?'<p>Couldn’t load the café menu.</p><button data-retry>Retry menu</button>':'<p role="status">Loading menu…</p>'}${site&&menu?`<a href="${esc(trusted(menu.account).href)}" target="_blank" rel="noopener">My account</a>`:''}<p role="status">${esc(receipt)}</p>`;
+  host.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-cat')){category=cats[Number(b.dataset.cat)];paint();host.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
+    else if(b.hasAttribute('data-retry')){loadMenu();paint()}
+    else if(b.hasAttribute('data-bag'))openBag();else choose(menu.products.find(p=>p.id===Number(b.dataset.p)));
   };
-  review.showModal();
 }
-export function mountOrdering(node){
-  host=node;if(!node)return;
-  node.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.hasAttribute('data-retry')){loadMenu();paint();return}
-    if(b.matches('.order-review'))return openReview();
-    const p=menu?.products.find(p=>p.id===Number(b.dataset.p));if(!p)return;
-    receipt='';setQuantity(cart,p,(cart.get(p.id)||0)+Number(b.dataset.step));paint();
-    host.querySelector(`button[data-p="${p.id}"][data-step="${b.dataset.step}"]:not(:disabled)`)?.focus({preventScroll:true});
-  };
-  paint();if(site&&!menu&&!error)loadMenu();
+function choose(p){
+  const groups=p.groups||[];
+  const left=p.max-[...cart.values()].filter(l=>l.id===p.id).reduce((sum,l)=>sum+l.qty,0);
+  display(p.name,`<small>${esc(categoryOf(p))}</small><h2>${esc(p.name)}</h2>${image(p)?`<img class="menu-detail-photo" src="${esc(image(p))}" alt="">`:''}<p>${esc(p.description||'Select a quantity for your bag.')}</p><form>${groups.map(([label,...options],i)=>`<label>${esc(label)}<select name="opt${i}">${options.map(([text,extra],j)=>`<option value="${j}">${esc(text)}${extra?' + '+money(extra):''}</option>`).join('')}</select></label>`).join('')}<label>Quantity<input name="qty" type="number" min="1" max="${left}" step="1" value="1" required></label><button class="qr order-review" ${left<1?'disabled':''}></button></form>`);
+  const form=sheet.querySelector('form'),qty=form.elements.qty,button=form.querySelector('button');
+  const line=()=>customize(p,groups.map((_,i)=>Number(form.elements[`opt${i}`].value)));
+  const update=()=>{button.disabled=left<1||!qty.validity.valid;button.textContent=left<1?'Maximum quantity in bag':button.disabled?'Choose a valid quantity':`Add to bag · ${money(line().unit*qty.valueAsNumber)}`};
+  form.oninput=update;update();form.onsubmit=e=>{e.preventDefault();if(button.disabled||!form.reportValidity())return;const l=line();cart.set(l.key,{...l,qty:(cart.get(l.key)?.qty||0)+qty.valueAsNumber});receipt='';paint();openBag()};
 }
+function openBag(){
+  const lines=[...cart.values()];if(!lines.length){sheet.close();paint();return}
+  const link=site?trusted(site+'/'):null;if(link)link.searchParams.set('tc_basket',basketLines(new Map(lines.map(l=>[l.id,l.qty]))));
+  display('Your bag',`<small>CAFÉ ORDER</small><h2>Your bag</h2><ul>${lines.map((l,i)=>`<li><span>${l.qty} × ${esc(l.name)}<br><small>${esc(l.details)}</small></span><b>${money(l.unit*l.qty)}</b><button data-remove="${i}" aria-label="Remove ${esc(l.name)}">Remove</button></li>`).join('')}</ul><p><strong>Subtotal: ${money(total())}</strong></p><button class="bag-link" data-menu>Back to menu</button>${link?`<p>The store confirms your total and pickup or delivery details at checkout.</p><a class="order-checkout" href="${esc(link.href)}" target="_blank" rel="noopener">Continue to checkout ↗</a>`:`<form><label>Pickup name<input name="customer" required maxlength="60" pattern=".*\\S.*" autocomplete="given-name"></label><label>Pickup instructions (optional)<textarea name="note" maxlength="240"></textarea></label><p>Order preview only. No payment or kitchen ticket will be sent.</p><button class="qr">Confirm pickup preview</button></form>`}`);
+  sheet.querySelector('[data-menu]').onclick=()=>sheet.close();sheet.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.delete(lines[Number(b.dataset.remove)].key);paint();openBag()});
+  const form=sheet.querySelector('form');if(form)form.onsubmit=e=>{e.preventDefault();const data=new FormData(form);receipt=`Pickup preview for ${String(data.get('customer')).trim()}: ${lines.map(l=>`${l.qty} × ${l.name}${l.details?' ('+l.details+')':''}`).join(', ')} · ${money(total())}. ${data.get('note')?'Note: '+data.get('note')+'. ':''}No order was sent.`;cart.clear();sheet.close();paint()};
+}
+export function mountOrdering(node){host=node;if(!node)return;paint();if(site&&!menu&&!error)loadMenu()}

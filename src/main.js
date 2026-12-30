@@ -13,7 +13,7 @@ import { androidAlerts, observePracticeAlerts, schedulePracticeAlerts, checkAler
 
 import './style.css';import './spacing.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state={id:null,counts:[]},filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;const title=modal.querySelector('h2');if(title){title.id ||= "sheet-title";modal.setAttribute("aria-labelledby",title.id)}modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
   if(!state.id)return;
-  sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="pass-body"><small>TABLE CLUB / MEMBER PASS</small><h2 id="pass-title">My QR code</h2><p>${live?'Let staff scan this code to add a stamp or redeem a reward.':'Use this sample code to test scanning. It won’t add real stamps.'}</p><div class="pass-code"><canvas role="img" aria-label="Your scannable member QR code"></canvas></div><div class="pass-id">${live?'Member':'Practice member'} · ${state.id.slice(0,8).toUpperCase()}</div><button class="pass-done">Close pass</button></div>`, 'pass-sheet');
+  sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="pass-body"><small>TABLE CLUB / MEMBER PASS</small><h2 id="pass-title">My QR code</h2><p>${live?'Let staff scan this code to add a stamp or redeem a reward.':'Use this sample code to test scanning. It won’t add real stamps.'}</p><div class="pass-code"><canvas role="img" aria-label="Your scannable member QR code"></canvas></div><div class="pass-id">${live?'Member':'Guest member'} · ${state.id.slice(0,8).toUpperCase()}</div><button class="pass-done">Close pass</button></div>`, 'pass-sheet');
   modal.setAttribute('aria-labelledby','pass-title');
   modal.querySelector('.pass-done').onclick=()=>modal.close();
   bindGrip();
@@ -54,7 +54,7 @@ function settings(){
     ${Capacitor.getPlatform()==='android'?`<label><span><strong>Touch feedback</strong><em>Feel a tick when refresh is ready and feedback when actions finish.</em></span><input type="checkbox" role="switch" data-pref="haptics" ${localStorage.getItem(prefKey('haptics'))!=='off'?'checked':''}></label>`:''}
     <label><span><strong>Hide unread badge</strong><em>Hide the number on the bell. Phone alerts stay the same.</em></span><input type="checkbox" role="switch" data-pref="hideBadge" ${enabled('hideBadge')?'checked':''}></label></div>
     <details class="stamp-guide"><summary>How stamps work</summary><p>Show your QR at the counter. Each paid item earns a stamp on its own card. Collect six stamps to claim one more of that item.</p></details>
-    <small>MEMBERSHIP</small><p>${!state.id?'Wallet offline':live?'Member wallet':'Practice wallet · sample cards only'}${state.id?' · '+state.id.slice(0,8).toUpperCase():''}</p>`);
+    <small>MEMBERSHIP</small><p>${!state.id?'Wallet offline':live?'Member wallet':'Guest wallet · preview balance'}${state.id?' · '+state.id.slice(0,8).toUpperCase():''}</p>`);
   modal.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
     localStorage.setItem(prefKey(input.dataset.pref),input.checked?'on':'off');applyMotion();
     const bell=app.querySelector('.inbox');bell.innerHTML=bellContent();bell.setAttribute('aria-label',bellLabel());
@@ -99,13 +99,13 @@ function paintInbox(){
   if(!list)return;
   list.innerHTML=inbox.length?inbox.map(({id})=>{
     const {title,body}=inboxMessage(id);
-    return `<article class="message"><i>${I(id===102?'gift':'ticket')}</i><div><h3>${title}</h3><p>${body}</p>${id===102?'<button class="qr" id="see-reward">View practice reward</button>':''}</div></article>`;
+    return `<article class="message"><i>${I(id===102?'gift':'ticket')}</i><div><h3>${title}</h3><p>${body}</p>${id===102?'<button class="qr" id="see-reward">View reward</button>':''}</div></article>`;
   }).join(''):'<p>No notifications yet.</p>';
   list.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
 }
 function openInbox(){
   if(modal.open)modal.close();
-  panel('Notifications','THE REGULARS CLUB / INBOX',`<div id="inbox-list" aria-live="polite"></div>${androidAlerts&&import.meta.env.MODE==='usb'?'<p>Practice alerts appear here when delivered. They don’t change your real balance.</p>':''}`);
+  panel('Notifications','THE REGULARS CLUB / INBOX',`<div id="inbox-list" aria-live="polite"></div>${androidAlerts&&import.meta.env.MODE==='usb'?'<p>Café alerts appear here when delivered. They don’t change your real balance.</p>':''}`);
   inbox=inbox.map(e=>({...e,read:true}));saveInbox();paintInbox();
 }
 function receiveAlert(id,fresh){
@@ -191,7 +191,7 @@ function render(){
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
  app.innerHTML=`<header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="User settings" aria-haspopup="dialog">${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span>
- <main class="${dash?'dashboard':'rewards'}"><h1>${dash?greeting():'My rewards'}</h1><p class="intro">${!state.id?'':dash?(totals.rewards ? (live?'A treat is ready for you. Show your QR to claim it.':'Your sample reward is ready. Take a look in Rewards.') : 'Stopping by today? Show your QR to collect a stamp.'):ready?(live?'Show your QR to staff to claim a free item.':'These sample rewards are for practice only.'):'Earn a free item with six purchases on the same card.'}</p>
+ <main class="${dash?'dashboard':'rewards'}"><h1>${dash?greeting():'My rewards'}</h1><p class="intro">${!state.id?'':dash?(totals.rewards ? (live?'A treat is ready for you. Show your QR to claim it.':'Your sample reward is ready. Take a look in Rewards.') : 'Stopping by today? Show your QR to collect a stamp.'):ready?(live?'Show your QR to staff to claim a free item.':'These preview rewards can’t be redeemed at the counter.'):'Earn a free item with six purchases on the same card.'}</p>
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
  ${dash&&state.id?`<section class="wallet-summary" aria-label="Wallet balance"><div class="stamp-total"><span>${I('stamp')} Stamp balance</span><strong>${totals.stamps}</strong></div><div class="wallet-metrics"><button type="button" data-summary="ready"><span>${I('gift')}<b>${totals.rewards}</b>${I('arrow-right')}</span>Rewards ready</button><button type="button" data-summary="progress"><span>${I('wallet-cards')}<b>${totals.collecting}</b>${I('arrow-right')}</span>In progress</button></div></section>`:''}
