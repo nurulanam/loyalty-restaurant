@@ -1,4 +1,4 @@
-import {completePreview} from './data';
+import {completePreview,orderHistory,live} from './data';
 import {basketLines} from './basket.mjs';
 import {cafeMenu as sample,customize} from './cafe-menu.mjs';
 import './ordering.css';
@@ -39,13 +39,17 @@ function paint(){
   const cats=['All',...new Set(menu?.products.map(categoryOf)||[])];
   const products=menu?.products.filter(p=>category==='All'||categoryOf(p)===category);
   const count=[...cart.values()].reduce((s,l)=>s+l.qty,0);
-  host.innerHTML=`<div class="order-heading"><div><small>FROM THE COUNTER</small><h2>Café menu</h2></div>${count?`<button class="bag-link" data-bag>Bag (${count})</button>`:''}</div>${menu?`<div class="menu-categories" role="group" aria-label="Menu categories">${cats.map((c,i)=>`<button data-cat="${i}" aria-pressed="${c===category}">${esc(c)}</button>`).join('')}</div><div class="menu-lines">${products.slice(0,limit).map(p=>`<button class="menu-item browse-item" data-p="${p.id}"><img src="${esc(photo(p))}" alt="" loading="lazy"><span class="item-text"><strong>${esc(p.name)}</strong><span>${money(p.amount)}</span></span><span aria-hidden="true">→</span></button>`).join('')||'<p>No items available.</p>'}</div>${products.length>limit?`<button class="bag-link load-menu" data-more>Load more · ${products.length-limit} remaining</button>`:''}`:error?'<p>Couldn’t load the café menu.</p><button data-retry>Retry menu</button>':'<p role="status">Loading menu…</p>'}${site&&menu?`<a href="${esc(trusted(menu.account).href)}" target="_blank" rel="noopener">My account</a>`:''}<p role="status">${esc(receipt)}</p>`;
+  host.innerHTML=`<div class="order-heading"><div><small>FROM THE COUNTER</small><h2>Café menu</h2></div>${site?(menu?`<a href="${esc(trusted(menu.orders||menu.account).href)}" target="_blank" rel="noopener">My orders</a>`:''):'<button class="bag-link" data-orders>My orders</button>'}${count?`<button class="bag-link" data-bag>Bag (${count})</button>`:''}</div>${menu?`<div class="menu-categories" role="group" aria-label="Menu categories">${cats.map((c,i)=>`<button data-cat="${i}" aria-pressed="${c===category}">${esc(c)}</button>`).join('')}</div><div class="menu-lines">${products.slice(0,limit).map(p=>`<button class="menu-item browse-item" data-p="${p.id}"><img src="${esc(photo(p))}" alt="" loading="lazy"><span class="item-text"><strong>${esc(p.name)}</strong><span>${money(p.amount)}</span></span><span aria-hidden="true">→</span></button>`).join('')||'<p>No items available.</p>'}</div>${products.length>limit?`<button class="bag-link load-menu" data-more>Load more · ${products.length-limit} remaining</button>`:''}`:error?'<p>Couldn’t load the café menu.</p><button data-retry>Retry menu</button>':'<p role="status">Loading menu…</p>'}${site&&menu?`<a href="${esc(trusted(menu.account).href)}" target="_blank" rel="noopener">My account</a>`:''}<p role="status">${esc(receipt)}</p>`;
   host.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-orders'))return showOrders();
     if(b.hasAttribute('data-more')){limit+=3;paint();return}
     if(b.hasAttribute('data-cat')){limit=3;category=cats[Number(b.dataset.cat)];paint();host.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
     else if(b.hasAttribute('data-retry')){loadMenu();paint()}
     else if(b.hasAttribute('data-bag'))openBag();else choose(menu.products.find(p=>p.id===Number(b.dataset.p)));
   };
+}
+function showOrders(){
+  const orders=orderHistory();display('My orders',`<small>TABLE CLUB</small><h2>My orders</h2>${orders.map(o=>`<article class="history-order"><h3>Table ${esc(o.table)} · ${esc(new Date(o.at).toLocaleDateString())}</h3><small>${esc(new Date(o.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))} · Completed</small><ul>${o.lines.map(l=>`<li><span>${esc(l.qty)} × ${esc(l.name)}<br><small>${esc(l.details)}</small></span>${o.earned?`<b>+${esc(l.qty)} stamps</b>`:''}</li>`).join('')}</ul><strong>${money(o.lines.reduce((n,l)=>n+l.qty*l.unit,0))}</strong></article>`).join('')||'<p>No orders yet. Your completed table orders will appear here.</p>'}`);
 }
 function choose(p){
   const groups=p.groups||[];
@@ -64,7 +68,7 @@ function openBag(){
   sheet.querySelector('[data-menu]').onclick=()=>sheet.close();sheet.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.delete(lines[Number(b.dataset.remove)].key);paint();openBag()});
   const form=sheet.querySelector('form');form.onsubmit=e=>{e.preventDefault();const table=Number(new FormData(form).get('table'));if(!tableNumbers.includes(table)||!cart.size)return;
     if(link){link.searchParams.set('tc_table',String(table));window.open(link.href,'_blank','noopener');return}
-    const stamped=completePreview(lines);receipt=`Table ${table} · ${lines.map(l=>`${l.qty} × ${l.name}${l.details?' ('+l.details+')':''}`).join(', ')} · ${money(total())}. ${stamped?'Item stamps added to your preview wallet. ':''}No order was sent.`;cart.clear();sheet.close();paint();if(stamped)window.dispatchEvent(new Event('wallet:order-complete'));
+    const unlocked=completePreview(lines,table);receipt=`Table ${table} · ${lines.map(l=>`${l.qty} × ${l.name}${l.details?' ('+l.details+')':''}`).join(', ')} · ${money(total())}. ${!live?'Item stamps added to your preview wallet. ':''}No order was sent.`;cart.clear();sheet.close();paint();if(!live)window.dispatchEvent(new CustomEvent('wallet:order-complete',{detail:unlocked}));
   };
 }
 export function mountOrdering(node){host=node;if(!node)return;paint();if(site&&!menu&&!error)loadMenu()}

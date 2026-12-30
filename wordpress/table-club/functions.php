@@ -16,7 +16,7 @@ add_action('rest_api_init', function(){
             $category=is_array($terms) && $terms ? reset($terms)->name : 'Other';
             $products[]=['category'=>$category,'description'=>wp_strip_all_tags($p->get_short_description()),'id'=>$p->get_id(),'name'=>$p->get_name(),'amount'=>(int)round(wc_get_price_to_display($p)*pow(10,$digits)), 'max'=>$max<0?20:min(20,$max),'image'=>wp_get_attachment_image_url($p->get_image_id(),'medium')?:''];
         }
-        return ['currency'=>get_woocommerce_currency(),'digits'=>$digits,'products'=>$products,'account'=>wc_get_page_permalink('myaccount')];
+        return ['currency'=>get_woocommerce_currency(),'digits'=>$digits,'products'=>$products,'orders'=>wc_get_account_endpoint_url('orders'),'account'=>wc_get_page_permalink('myaccount')];
     }]);
 });
 // GET displays a review only. No account credentials or order details travel in the URL.

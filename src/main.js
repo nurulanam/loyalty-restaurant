@@ -1,3 +1,4 @@
+import {cafeMenu} from './cafe-menu.mjs';
 import { mountOrdering } from './ordering';
 import { inboxMessage, recordDelivery } from './practice-alerts.mjs';
 import { greeting } from './greeting.mjs';
@@ -11,7 +12,7 @@ import { score } from './progress.mjs';
 import { scheduleNotificationPrompt } from './notification-prompt.mjs';
 import { androidAlerts, observePracticeAlerts, schedulePracticeAlerts, checkAlerts, requestAlerts } from './phone-alerts';
 
-import './style.css';import './spacing.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state={id:null,counts:[]},filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;const title=modal.querySelector('h2');if(title){title.id ||= "sheet-title";modal.setAttribute("aria-labelledby",title.id)}modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
+import './style.css';import './spacing.css';import QRCode from 'qrcode';import {items,load,live,progress,claimPreview} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state={id:null,counts:[]},filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;const title=modal.querySelector('h2');if(title){title.id ||= "sheet-title";modal.setAttribute("aria-labelledby",title.id)}modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
   if(!state.id)return;
   sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="pass-body"><small>TABLE CLUB / MEMBER PASS</small><h2 id="pass-title">My QR code</h2><p>${live?'Let staff scan this code to add a stamp or redeem a reward.':'Use this sample code to test scanning. It won’t add real stamps.'}</p><div class="pass-code"><canvas role="img" aria-label="Your scannable member QR code"></canvas></div><div class="pass-id">${live?'Member':'Guest member'} · ${state.id.slice(0,8).toUpperCase()}</div><button class="pass-done">Close pass</button></div>`, 'pass-sheet');
   modal.setAttribute('aria-labelledby','pass-title');
@@ -115,7 +116,13 @@ function receiveAlert(id,fresh){
   if(next!==inbox){inbox=next;saveInbox();if(reading)paintInbox()}
   return true;
 }
-function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="${items[i][3]}" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
+function rewardPopup(i,rest=[]){
+  const [name,,,photo]=items[i],balance=state.counts[i];
+  sheet(`<div class="reward-burst" aria-hidden="true">${I('gift')}</div><small>TABLE CLUB / SIX STAMP REWARD</small><h2>Hooray! A free ${name}.</h2><img class="detailimg" src="${photo}" alt=""><p>${balance} stamps on this card. Claim one ${name} for six stamps; keep the rest for your next reward.</p><button class="qr" data-claim>${live?'Show QR to claim':'Claim reward'}</button>${rest.length?'<button class="bag-link" data-next>See next reward</button>':''}`, 'celebration-sheet');
+  modal.querySelector('[data-next]')?.addEventListener('click',()=>{modal.close();rewardPopup(rest[0],rest.slice(1))});
+  modal.querySelector('[data-claim]').onclick=async e=>{e.currentTarget.disabled=true;modal.close();if(live)return pass();const claimed=claimPreview(i);state=await load();render();if(!claimed)return; pulse('success');sheet(`<small>TABLE CLUB / REWARD</small><h2>Reward claimed</h2><p>One ${name} claimed in your preview wallet. ${state.counts[i]} stamps remain on this card.</p><button class="qr">${rest.length?'See next reward':'Done'}</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();if(rest.length)rewardPopup(rest[0],rest.slice(1))}};
+}
+function detail(i){const n=state.counts[i];if(n>=6)return rewardPopup(i);sheet(`<img class="detailimg" src="${items[i][3]}" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
 // Native document scrolling moves the scene; JS only pauses it once covered.
 function syncCafeVisibility(){
   const root=document.documentElement;
@@ -275,7 +282,7 @@ if(Capacitor.getPlatform()==='android'){
   launch.querySelector('button').onclick=finishLaunch;
   setTimeout(finishLaunch,enabled('reduceMotion')||matchMedia('(prefers-reduced-motion:reduce)').matches?0:1300);
 }
-window.addEventListener('wallet:order-complete',()=>boot());
+window.addEventListener('wallet:order-complete',async e=>{state=await load();render();const indices=e.detail.map(id=>cafeMenu.products.findIndex(p=>p.id===id)).filter(i=>i>=0);if(indices.length){pulse('success');rewardPopup(indices[0],indices.slice(1))}});
 if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
 
 document.addEventListener('visibilitychange',()=>{const heading=app.querySelector('.dashboard h1');if(!document.hidden&&heading)heading.textContent=greeting()});
