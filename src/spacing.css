@@ -1,0 +1,48 @@
+/* Four-pixel rhythm. Gutters align the header, summary, and cards;
+   inset groups related content; section-gap separates distinct tasks. */
+:root {
+  --s1: .25rem;
+  --s2: .5rem;
+  --s3: .75rem;
+  --s4: 1rem;
+  --s5: 1.25rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --page-gutter: var(--s5);
+  --inset: var(--s5);
+  --section-gap: var(--s6);
+}
+header > div, main { padding-inline: var(--page-gutter); }
+header > div { padding-block: var(--s2); gap: var(--s2); }
+.tools, .brand { gap: var(--s2); }
+main { padding-top: var(--section-gap); }
+main h1 { margin-block: var(--s2); }
+.intro { max-width: 54ch; }
+.intro:empty { display: none; }
+.balance-strip { margin: var(--section-gap) 0 0; padding: var(--s4) 0; }
+.balance-strip div { gap: var(--s1); padding-inline: var(--inset); }
+.collection { margin: var(--section-gap) 0 var(--s4); gap: var(--s3); }
+.collection h2 { margin: 0; }
+.grid { gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+/* A filtered card keeps its column width instead of stretching across the screen. */
+@media (min-width: 60rem) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card { display: flex; flex-direction: column; min-width: 0; }
+.card .photo { width: 100%; }
+.card section { display: flex; flex-direction: column; flex: 1; width: 100%; padding: var(--inset); }
+.card h3 + .stamps { margin: var(--s4) 0; }
+.card footer { margin-top: auto; padding-top: var(--s3); gap: var(--s2); flex-wrap: wrap; }
+.refresh-row { margin-top: var(--s4); gap: var(--s2); }
+.panel-body, .pass-body { padding-inline: var(--inset); padding-bottom: max(var(--s6), env(safe-area-inset-bottom)); }
+.panel-body .message, .pref-group { margin-block: var(--s3); }
+.panel-body .message, .alert-opt { padding: var(--s4); }
+.pref-group { padding-inline: var(--s4); }
+.pref-group label { padding-block: var(--s4); }
+@media (max-width: 23rem) {
+  :root { --page-gutter: var(--s4); --inset: var(--s4); }
+  .tools { gap: var(--s1); }
+  .balance-strip div { padding-inline: var(--s2); }
+}
+@media (min-width: 48rem) {
+  :root { --page-gutter: var(--s8); --section-gap: var(--s8); --inset: var(--s6); }
+  .grid { gap: var(--s6); }
+}
