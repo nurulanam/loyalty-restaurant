@@ -1,4 +1,4 @@
-#brew-launch { position:fixed; inset:0; z-index:20; display:grid; place-content:center; justify-items:center; gap:12px; color:#284936; background:radial-gradient(ellipse at center,#fff8e9,#f3e5cd); text-align:center; }
+#brew-launch { position:fixed; inset:0; z-index:20; display:grid; place-content:center; justify-items:center; gap:12px; color:#284936; background:#faf1e2; text-align:center; }
 #brew-launch strong { font:700 2rem/1.1 Georgia,serif; }
 #brew-launch p { margin:0; color:#594b3a; }
 #brew-launch svg { width:min(12rem,54vw); height:auto; }
