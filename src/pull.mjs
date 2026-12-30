@@ -5,9 +5,9 @@ export function pullPhase(dx, dy) {
   return dy >= 84 ? 'ready' : 'pull';
 }
 
-export function bindPull(surface, label, refresh) {
-  let origin, ready=false;
-  const reset=()=>{origin=null;ready=false;label.hidden=true};
+export function bindPull(surface, label, refresh, onArmed=()=>{}) {
+  let origin, ready=false, ticked=false;
+  const reset=()=>{origin=null;ready=false;ticked=false;label.hidden=true};
   surface.addEventListener('touchstart', e=>{
     reset();
     if(window.scrollY>0 || e.touches.length!==1 || e.target.closest('button,input,a'))return;
@@ -18,7 +18,7 @@ export function bindPull(surface, label, refresh) {
     if(!e.cancelable||e.touches.length!==1||window.scrollY>0)return reset();
     const t=e.touches[0],phase=pullPhase(t.clientX-origin[0],t.clientY-origin[1]);
     if(phase==='cancel')return reset();
-    ready=phase==='ready';label.hidden=phase==='idle';
+    ready=phase==='ready';if(ready&&!ticked){ticked=true;onArmed()}label.hidden=phase==='idle';
     if(!label.hidden){e.preventDefault();label.textContent=ready?'Release to refresh':'Pull to refresh'}
   },{passive:false});
   surface.addEventListener('touchcancel',reset);

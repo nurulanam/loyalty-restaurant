@@ -1,9 +1,12 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+const feedback=registerPlugin('WalletFeedback');
+function pulse(event){if(Capacitor.getPlatform()==='android'&&localStorage.getItem('tableclub.pref.haptics')!=='off')feedback.pulse({event}).catch(()=>{});}
 import { cardMessage } from './card-copy.mjs';
 import { bindPull } from './pull.mjs';
 import { score } from './progress.mjs';
 import { androidAlerts, sendPracticeAlerts } from './phone-alerts';
 
-import './style.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state,filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
+import './style.css';import QRCode from 'qrcode';import {items,load,live,progress} from './data';const icons=import.meta.glob('./icons/*.svg',{eager:true,query:'?raw',import:'default'});const I=n=>icons[`./icons/${n}.svg`]||'';let state,filter='All cards';const modal=document.querySelector('dialog');function sheet(content,kind=""){modal.className=kind;modal.removeAttribute("aria-labelledby");modal.innerHTML=`<button class="close" aria-label="Close">${I('x')}</button>${content}`;const title=modal.querySelector('h2');if(title){title.id ||= "sheet-title";modal.setAttribute("aria-labelledby",title.id)}modal.showModal();modal.querySelector('.close').onclick=()=>modal.close()}modal.onclick=e=>{if(e.target===modal)modal.close()};function pass(){
   if(!state.id)return;
   sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="pass-body"><small>TABLE CLUB / MEMBER PASS</small><h2 id="pass-title">My QR code</h2><p>${live?'Let staff scan this code to add a stamp or redeem a reward.':'Use this sample code to test scanning. It won’t add real stamps.'}</p><div class="pass-code"><canvas role="img" aria-label="Your scannable member QR code"></canvas></div><div class="pass-id">${live?'Member':'Practice member'} · ${state.id.slice(0,8).toUpperCase()}</div><button class="pass-done">Close pass</button></div>`, 'pass-sheet');
   modal.setAttribute('aria-labelledby','pass-title');
@@ -35,6 +38,7 @@ function settings(){
   panel('Settings','TABLE CLUB / PREFERENCES',`
     <p>Changes are saved on this device as you go.</p>
     <div class="pref-group"><label><span><strong>Reduce motion</strong><em>Skip app animations on this device.</em></span><input type="checkbox" role="switch" data-pref="reduceMotion" ${enabled('reduceMotion')?'checked':''}></label>
+    ${Capacitor.getPlatform()==='android'?`<label><span><strong>Touch feedback</strong><em>Feel a tick when refresh is ready and feedback when actions finish.</em></span><input type="checkbox" role="switch" data-pref="haptics" ${localStorage.getItem(prefKey('haptics'))!=='off'?'checked':''}></label>`:''}
     <label><span><strong>Hide unread badge</strong><em>Hide the number on the bell. Phone alerts stay the same.</em></span><input type="checkbox" role="switch" data-pref="hideBadge" ${enabled('hideBadge')?'checked':''}></label></div>
     <small>MEMBERSHIP</small><p>${!state.id?'Wallet offline':live?'Member wallet':'Practice wallet · sample cards only'}${state.id?' · '+state.id.slice(0,8).toUpperCase():''}</p>`);
   modal.querySelectorAll('[data-pref]').forEach(input=>input.onchange=()=>{
@@ -42,7 +46,7 @@ function settings(){
     const bell=app.querySelector('.inbox');bell.innerHTML=bellContent();bell.setAttribute('aria-label',bellLabel());
   });
 }
-function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if(filter!=='All cards'&&(filter==='Reward ready')!==(n===6))return '';return `<button class="card c${i}" data-id="${i}"><div class="photo"><img src="/item-${i}.webp" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<p class="empty-cards">No rewards yet. Collect six stamps on one card to earn a free item.</p>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
+function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if(filter!=='All cards'&&(filter==='Reward ready')!==(n===6))return '';return `<button class="card c${i}" data-id="${i}" aria-label="View ${name} card: ${n===null?'balance unavailable':n===6?'reward ready':`${n} of 6 stamps`}"><div class="photo"><img src="/item-${i}.webp" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<p class="empty-cards">No rewards yet. Collect six stamps on one card to earn a free item.</p>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
 let screen='dashboard';
 const options=['All cards','In progress','Reward ready'];
 function visit(next, selected='All cards') {
@@ -89,9 +93,9 @@ function openInbox(){
     status.classList.remove('confirmed');status.textContent='';
     try{
       const result=await sendPracticeAlerts();
-      status.textContent=result.message;
+      pulse(result.sent?'success':'error');status.textContent=result.message;
       status.classList.toggle('confirmed',result.sent);
-    }catch{status.textContent='Could not send. Check Android notification settings and retry.'}finally{send.disabled=false;send.removeAttribute('aria-busy');send.textContent='Send test notifications'}
+    }catch{pulse('error');status.textContent='Could not send. Check Android notification settings and retry.'}finally{send.disabled=false;send.removeAttribute('aria-busy');send.textContent='Send test notifications'}
   };
   modal.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
 }
@@ -113,11 +117,11 @@ function render(){
  const refresh=async()=>{
    if(loading)return;
    app.querySelector('#refresh-status').textContent='Refreshing…';
-   await boot();
+   await boot();pulse(state.id?'success':'error');
    app.querySelector('#refresh-status').textContent=state.id?'Wallet refreshed.':'Unable to refresh. Check your connection.';
  };
  app.querySelector('#refresh-wallet').onclick=refresh;
- bindPull(app.querySelector('main'),app.querySelector('.pull-cue'),refresh);
+ bindPull(app.querySelector('main'),app.querySelector('.pull-cue'),refresh,()=>pulse('tick'));
  app.querySelector('.inbox').onclick=openInbox;
  app.querySelector('.help').onclick=help;
  app.querySelector('.profile').onclick=settings;
