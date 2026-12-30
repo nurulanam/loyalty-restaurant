@@ -107,8 +107,8 @@ function render(){
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
  const mode=pending?'Loading wallet':!state.id?'Offline wallet':live?'Member wallet':'Practice wallet';
- app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><img class="house-mark" src="/table-club.webp" alt="">Table Club</button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Settings">${I('settings')}</button></div></div></header>
- <main><div class="pull-cue" hidden></div><div class="eyebrow">${mode}</div><h1>${dash?'My wallet':'My rewards'}</h1><p class="intro">${!state.id?'':dash?'Show your QR at the counter to collect a stamp.':ready?(live?'Show your QR to staff to claim a free item.':'These sample rewards are for practice only.'):'Earn a free item with six purchases on the same card.'}</p>
+ app.innerHTML=`<header><div><button class="brand" data-screen="dashboard"><img class="house-mark" src="/table-club.webp" alt="">Table Club</button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="help" aria-label="How stamps work">${I('circle-help')}</button><button class="profile" aria-label="Settings">${I('settings')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header>
+ <main><div class="eyebrow">${mode}</div><h1>${dash?'My wallet':'My rewards'}</h1><p class="intro">${!state.id?'':dash?'Show your QR at the counter to collect a stamp.':ready?(live?'Show your QR to staff to claim a free item.':'These sample rewards are for practice only.'):'Earn a free item with six purchases on the same card.'}</p>
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
  ${dash&&state.id?`<section class="balance-strip" aria-label="Wallet balance"><div><strong>${totals.stamps}</strong><span>Total stamps</span></div><div><strong>${totals.rewards}</strong><span>Rewards ready</span></div><div><strong>${totals.collecting}</strong><span>Cards in progress</span></div></section>`:''}
@@ -118,13 +118,21 @@ function render(){
  app.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>visit(b.dataset.screen,b.dataset.screen==='rewards'?'Reward ready':'All cards'));
  updateDock();
  const refresh=async()=>{
-   if(loading)return;
+   if(loading||refreshing)return;
+   refreshing=true;
+   const cue=app.querySelector('.pull-cue'),started=performance.now();
+   cue.hidden=false;cue.dataset.spinning='';cue.setAttribute('aria-label','Refreshing wallet');
    app.querySelector('#refresh-status').textContent='Refreshing…';
-   await boot();pulse(state.id?'success':'error');
+   try{await boot();pulse(state.id?'success':'error')}finally{
+     // Keep the indicator perceptible for local fixtures without delaying wallet data.
+     await new Promise(resolve=>setTimeout(resolve,Math.max(0,420-(performance.now()-started))));
+     refreshing=false;
+     const current=app.querySelector('.pull-cue');current.hidden=true;delete current.dataset.spinning;
+   }
    app.querySelector('#refresh-status').textContent=state.id?'Wallet refreshed.':'Unable to refresh. Check your connection.';
  };
  app.querySelector('#refresh-wallet').onclick=refresh;
- bindPull(app.querySelector('main'),app.querySelector('.pull-cue'),refresh,()=>pulse('tick'));
+ bindPull(app.querySelector('main'),app.querySelector('.pull-cue'),refresh,()=>pulse('tick'),()=>loading||refreshing);
  app.querySelector('.inbox').onclick=openInbox;
  app.querySelector('.help').onclick=help;
  app.querySelector('.profile').onclick=settings;
@@ -139,7 +147,7 @@ function render(){
    grid.innerHTML=cards();grid.classList.add('filtered');
  });
 }
-let loading=false;
+let loading=false,refreshing=false;
 async function boot(){
  if(loading)return;
  loading=true;
