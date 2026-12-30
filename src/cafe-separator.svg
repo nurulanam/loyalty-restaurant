@@ -1,20 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="38" aria-hidden="true" focusable="false">
-  <defs>
-    <!-- Two counter stations per tile. Keep figures at a constant size on any screen. -->
-    <g id="counter-pair" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 10l3-7h31l4 7m-38 0q3 5 7 0 4 5 8 0 4 5 8 0 4 5 8 0 3 5 7 0M9 12v20m28-20v20M10 24h26"/>
-      <path d="m13 4-2 5m9-5-1 5m8-5 1 5m6-5 2 5" stroke="#a56542"/>
-      <!-- Aproned server facing a guest with an outstretched hand. -->
-      <circle cx="48" cy="12" r="3"/><path d="m47 16-2 9h8l-3-9m-4 9-2 7m7-7 3 7m-5-15 5 5 6-1"/>
-      <circle cx="82" cy="13" r="3"/><path d="m82 17 2 8-2 7m2-7 5 7m-8-14-4 4h-7"/>
-      <path d="M57 26h18m-9 0v6m-4 0h8"/>
-    </g>
-    <g id="counter-meal" stroke="#9e512f" stroke-width="1.4" stroke-linecap="round" fill="#f1d8a8"><path d="M55 18q3-7 8 0zM53 19h12"/></g>
-    <pattern id="counter-street" patternUnits="userSpaceOnUse" width="200" height="38">
-      <use href="#counter-pair"/><g class="meal-pass"><use href="#counter-meal"/></g>
-      <g transform="translate(200 0) scale(-1 1)"><use href="#counter-pair"/><g class="meal-pass next"><use href="#counter-meal"/></g></g>
-      <path d="M0 34h200" stroke="#a98e69" stroke-opacity=".5"/>
-    </pattern>
-  </defs>
-  <rect width="100%" height="38" fill="url(#counter-street)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <!-- The left edge of this stage is the center of the actual brand icon. -->
+  <g class="delivery-walk"><g transform="translate(-10 0)">
+    <circle cx="10" cy="7" r="3" fill="#f1d8b6"/>
+    <path d="M6 5h9m-8 6 5 1 2 11H5z" fill="#b9c9af"/>
+    <path class="delivery-leg front" d="m8 23 1 5-3 5h-2"/><path class="delivery-leg back" d="m11 23 1 5 3 5h2"/>
+    <g class="delivery-arm"><path d="m10 13 5 5 9-3"/><g class="carried-plate" stroke="#985337" fill="#f4ce90"><path d="M18 12q4-7 9 0zM17 13h12"/></g></g>
+  </g></g>
+  <svg x="77%" width="76" height="38" viewBox="0 0 76 38" overflow="visible">
+    <!-- Two diners in chairs, with bent knees and feet beneath the table. -->
+    <path d="M3 16v10h10M4 26v7m9-7v7m50-17v10H51m11 0v7m-11-7v7"/>
+    <g fill="#e4cbaf"><circle cx="8" cy="11" r="3"/><circle cx="57" cy="10" r="3"/></g>
+    <path d="m8 15 2 8h8l1 8h4m34-17-3 9h-8l-2 8h-4M55 16l-5 4h-7"/>
+    <path class="diner-hand" d="m10 16 6 4 7-2"/>
+    <path d="M21 20h24m-12 1v12m-6 0h12"/>
+    <g class="served-plate" stroke="#985337" fill="#f4ce90"><path d="M23 17q4-7 9 0zM22 18h12"/></g>
+  </svg>
 </svg>

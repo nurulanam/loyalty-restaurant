@@ -102,19 +102,27 @@ body {
 }
 /* Paper-toned header dissolves into the page; the café sketch is decorative. */
 header { border-bottom: 0; background: linear-gradient(to bottom, #faf6eef5 0%, #f8f4ece8 66%, #f8f4ec99 100%); backdrop-filter: blur(8px); }
-.cafe-divider { display: block; width: 100%; color: #73604d; pointer-events: none; }
-.cafe-divider svg { display: block; width: 100%; height: 38px; }
+.cafe-divider { display: block; position: relative; border-bottom: 1px solid #a98e6945; color: #73604d; pointer-events: none; }
+/* Match the header container and start immediately below the logo's center. */
+.cafe-divider > svg { display: block; box-sizing: content-box; width: calc(min(100%,1220px) - 2 * var(--page-gutter) - 22px); margin-inline: auto; padding-left: 22px; height: 38px; overflow: visible; }
+.delivery-arm { transform-origin: 10px 13px; }
+.delivery-leg { transform-origin: 10px 23px; }
+.diner-hand { transform-origin: 10px 16px; }
+.carried-plate { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.quiet-motion) .meal-pass { animation: counter-handoff 4.8s ease-in-out infinite; }
-  html:not(.quiet-motion) .meal-pass.next { animation-delay: -2.4s; }
+  html:not(.quiet-motion) .delivery-walk { animation: walk-to-table 9s linear infinite; }
+  html:not(.quiet-motion) .delivery-arm { animation: reach-to-logo 9s ease-in-out infinite; }
+  html:not(.quiet-motion) .delivery-leg { animation: waiter-step .7s ease-in-out infinite alternate; }
+  html:not(.quiet-motion) .delivery-leg.back { animation-direction: alternate-reverse; }
+  html:not(.quiet-motion) .carried-plate { animation: carry-meal 9s linear infinite; }
+  html:not(.quiet-motion) .served-plate { animation: set-table 9s linear infinite; }
+  html:not(.quiet-motion) .diner-hand { animation: accept-meal 9s ease-in-out infinite; }
   html:not(.quiet-motion) .wallet-metrics button:active svg:last-child { transform: translateX(2px); }
 }
-/* Serve, pause at the receiving hand, then restock while invisible. */
-@keyframes counter-handoff {
-  0%, 9% { opacity: 1; transform: translate(0,0); }
-  32%, 43% { opacity: 1; transform: translate(14px,1px); }
-  50% { opacity: 0; transform: translate(14px,1px); }
-  51%, 89% { opacity: 0; transform: translate(0,0); }
-  100% { opacity: 1; transform: translate(0,0); }
-}
+@keyframes walk-to-table { 0%,18%,100% { transform: translateX(0); } 54%,66% { transform: translateX(calc(77% + 14px)); } }
+@keyframes reach-to-logo { 0%,17%,100% { transform: rotate(0); } 6%,11% { transform: rotate(-100deg); } }
+@keyframes waiter-step { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes carry-meal { 0%,7%,60%,100% { opacity: 0; } 9%,58% { opacity: 1; } }
+@keyframes set-table { 0%,58%,100% { opacity: 0; } 60%,92% { opacity: 1; } }
+@keyframes accept-meal { 0%,52%,67%,100% { transform: rotate(0); } 57%,62% { transform: rotate(-18deg); } }
 .wallet-metrics button svg:last-child { width: 18px; }
