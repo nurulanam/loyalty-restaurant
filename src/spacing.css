@@ -185,8 +185,8 @@ html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important
   html:not(.quiet-motion) .away .guest-facing { animation: guest-pivot var(--outing) var(--leave-delay) both; }
   html:not(.quiet-motion) .away .guest-weight { animation: settle-into-chair var(--outing) var(--leave-delay) both; }
   html:not(.quiet-motion) .away .traveler { animation-name: guest-trip, guest-effort; }
-  html:not(.quiet-motion) .pivot-pose { animation: step-turn var(--round) linear infinite; }
-  html:not(.quiet-motion) .server-facing { animation: face-route var(--round) linear infinite, profile-pose var(--round) linear infinite; }
+  html:not(.quiet-motion) .pivot-pose { animation: step-turn var(--round) steps(1,end) infinite; }
+  html:not(.quiet-motion) .server-facing { animation: face-route var(--round) linear infinite, profile-pose var(--round) steps(1,end) infinite; }
 }
 @keyframes guest-trip {
   0%,100% { opacity:0; transform:translateX(0); }

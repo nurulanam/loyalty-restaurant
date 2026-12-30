@@ -137,6 +137,8 @@ function prepareDiningRoom(stage){
   const seats=[first,...['44%','70%'].map(x=>{
     const table=first.cloneNode(true);table.setAttribute('x',x);stage.append(table);return table;
   })];
+  // Paint the server in front of the tables throughout the delivery.
+  stage.append(stage.querySelector('.delivery-walk'));
   const visitLimit=()=>1+Math.floor(Math.random()*2);
   const remaining=new Map(seats.map(table=>[table,visitLimit()]));
   function changeGuests(table){
