@@ -1,3 +1,4 @@
+import giftIcon from './icons/gift.svg?raw';
 import {menuMoney} from './menu-money.mjs';
 import {categoryOf,menuCategories} from './menu-categories.mjs';
 import {completePreview,orderHistory,live} from './data';
@@ -59,7 +60,7 @@ function paint(){
 function showOrders(){
   const rows=orderHistory().map(o=>{
     const at=new Date(o.at),status=o.status==='delivered'?'Delivered':'Completed';
-    return `<article class="history-order"><span class="order-status">${status}</span><ul>${o.lines.map(l=>`<li><strong>${esc(l.qty)} × ${esc(l.name)}</strong>${l.details?`<span>${esc(l.details)}</span>`:''}${o.earned?`<span>+${esc(l.qty)} ${l.qty===1?'stamp':'stamps'}</span>`:''}</li>`).join('')}</ul><div class="order-meta"><span>Table ${esc(o.table)} · ${esc(at.toLocaleDateString())} · ${esc(at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span><b>${money(o.lines.reduce((n,l)=>n+l.qty*l.unit,0))}</b></div></article>`;
+    return `<article class="history-order"><span class="order-status">${status}</span><ul>${o.lines.map(l=>`<li><strong>${esc(l.qty)} × ${esc(l.name)}${o.reward?`<i class="order-gift" aria-hidden="true">${giftIcon}</i>`:''}</strong>${l.details?`<span${o.reward?' class="reward-detail"':''}>${esc(l.details)}</span>`:''}${o.earned?`<span>+${esc(l.qty)} ${l.qty===1?'stamp':'stamps'}</span>`:''}</li>`).join('')}</ul><div class="order-meta"><span>Table ${esc(o.table)} · ${esc(at.toLocaleDateString())} · ${esc(at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span><b>${money(o.lines.reduce((n,l)=>n+l.qty*l.unit,0))}</b></div></article>`;
   });display('My orders',rows.join('')||'<p>No orders yet. Your completed table orders will appear here.</p>',true);
 
 }
