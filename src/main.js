@@ -138,7 +138,8 @@ function rewardsJournal(){
 }
 function rewardPopup(i,rest=[],startClaim=false){
   const [name,,,photo]=items[i],balance=state.counts[i],selected=readyTickets(i)[0];
-  sheet(`${rewardStage(photo)}<small>SIX STAMPS · REWARD UNLOCKED</small><h2>Hooray!</h2><p class="party-prize">A free ${name} for you.</p><p>${balance} stamps on this card. Claim one ${name} for six stamps; keep the rest for your next reward.</p>${selected?`<div class="claim-countdown"><small>TIME TO CLAIM</small>${clocks([selected])}</div>`:''}<button class="qr" data-claim>${live?'Show QR to claim':'Claim reward'}</button>${rest.length?'<button class="bag-link" data-next>See next reward</button>':''}`, 'celebration-sheet');
+  const intro=startClaim?`<h2>Claim ${name}</h2>`:`${rewardStage(photo)}<small>SIX STAMPS · REWARD UNLOCKED</small><h2>Hooray!</h2><p class="party-prize">A free ${name} for you.</p><p>${balance} stamps on this card. Claim one ${name} for six stamps; keep the rest for your next reward.</p>${selected?`<div class="claim-countdown"><small>TIME TO CLAIM</small>${clocks([selected])}</div>`:''}`;
+  sheet(`${intro}<button class="qr" data-claim>${live?'Show QR to claim':'Claim reward'}</button>${rest.length?'<button class="bag-link" data-next>See next reward</button>':''}`, startClaim?'direct-claim-sheet':'celebration-sheet');
   modal.querySelector('[data-next]')?.addEventListener('click',()=>{modal.close();rewardPopup(rest[0],rest.slice(1))});
   const claim=modal.querySelector('[data-claim]');
   function beginClaim(){
@@ -152,7 +153,7 @@ function rewardPopup(i,rest=[],startClaim=false){
       submit.disabled=true;
       try{if(!claimPreview(i,table,requestId,selected?.key)){form.querySelector('[role=status]').textContent='This reward is no longer available.';return}}
       catch{submit.disabled=false;form.querySelector('[role=status]').textContent='Could not save the order. Please try again.';return}
-      state=await load();render(true);modal.querySelector('.claim-countdown')?.remove();pulse('success');modal.querySelector('h2').textContent='Reward claimed!';modal.querySelector('.party-prize').textContent=`One free ${name} for Table ${table}.`;modal.querySelector('.party-prize + p').textContent=`Saved in My orders. ${state.counts[i]} stamps remain on this card.`;
+      state=await load();render(true);modal.querySelector('.claim-countdown')?.remove();pulse('success');modal.querySelector('h2').textContent='Reward claimed!';modal.querySelector('.party-prize')?.remove();modal.querySelector('h2 + p')?.remove();claim.insertAdjacentHTML('beforebegin',`<p>One free ${name} for Table ${table}. Saved in My orders. ${state.counts[i]} stamps remain on this card.</p>`);
       form.remove();claim.hidden=false;claim.style.display='';claim.textContent='Done';claim.onclick=()=>modal.close();claim.focus();
     };
   }
