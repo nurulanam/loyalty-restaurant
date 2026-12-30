@@ -1,3 +1,4 @@
+import {timeLeft} from './reward-window.mjs';
 import {tableNumbers} from './order-ledger.mjs';
 import {rewardStage} from './reward-party';
 import {cafeMenu} from './cafe-menu.mjs';
@@ -69,7 +70,7 @@ function bindPreferences(){
     const bell=app.querySelector('.inbox');bell.innerHTML=bellContent();bell.setAttribute('aria-label',bellLabel());
   });
 }
-function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){if(!state.id)return loading?'<div class="placeholder" aria-hidden="true"></div>':'<p class="empty-cards">Reconnect to see your stamp cards.</p>';return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if(!showsStampCard(state.counts[i],filter))return '';return `<button class="card c${i}" data-id="${i}" aria-label="View ${name} card: ${n===null?'balance unavailable':n===6?'reward ready':`${n} of 6 stamps`}"><div class="photo"><img src="${items[i][3]}" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<div class="empty-cards"><strong>Your first reward starts with one stamp.</strong><p>Collect six stamps on the same card to earn a free item.</p><button class="qr" data-browse>Browse stamp cards</button></div>':filter==='All cards'?'<p class="empty-cards">Your first stamp on an item starts its card here.</p>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
+function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){if(!state.id)return loading?'<div class="placeholder" aria-hidden="true"></div>':'<p class="empty-cards">Reconnect to see your stamp cards.</p>';return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if(!showsStampCard(state.counts[i],filter))return '';return `<button class="card c${i}" data-id="${i}" aria-label="View ${name} card: ${n===null?'balance unavailable':n===6?'reward ready':`${n} of 6 stamps`}"><div class="photo"><img src="${items[i][3]}" alt=""><b>${I(icon)} ${cat}</b></div><section><h3>${name}</h3>${stamps(n,i)}${clocks(readyTickets(i))}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>View card ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<div class="empty-cards"><strong>Your first reward starts with one stamp.</strong><p>Collect six stamps on the same card to earn a free item.</p><button class="qr" data-browse>Browse stamp cards</button></div>':filter==='All cards'?'<p class="empty-cards">Your first stamp on an item starts its card here.</p>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
 let screen='dashboard';
 const options=['All cards','In progress','Reward ready'];
 function visit(next, selected='All cards') {
@@ -124,9 +125,16 @@ function receiveAlert(id,fresh){
   if(next!==inbox){inbox=next;saveInbox();if(reading)paintInbox()}
   return true;
 }
+function readyTickets(i){return (state.rewards||[]).filter(t=>t.index===i&&t.status==='ready').sort((a,b)=>a.expires-b.expires)}
+function clocks(tickets){return tickets.map(t=>`<span class="reward-clock" data-end="${t.expires}">${timeLeft(t.expires,Date.now())}</span>`).join('')}
+function rewardsJournal(){
+ const date=n=>new Date(n).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+ const rows=[...(state.rewards||[])].sort((a,b)=>(b.claimed||b.earned)-(a.claimed||a.earned));
+ return `<section class="reward-journal"><h2>Redemption policy</h2><p>Six stamps on the same item earn one free item. Claim within 72 hours of unlocking it. Each reward has its own deadline; later purchases don’t extend it. Unused rewards expire, but extra stamps stay on the card.</p><h2>Reward history</h2>${!state.rewards?'<p>Reward timelines are unavailable for this wallet.</p>':rows.length?rows.map(t=>`<article><h3>${items[t.index]?.[0]||'Café reward'} · ${t.status==='ready'?'Ready to claim':t.status==='claimed'?'Claimed':'Expired'}</h3><ol>${t.earned!=null?`<li>Earned · ${date(t.earned)}</li>`:''}${t.expires?`<li>${t.status==='expired'?'Expired':'Claim deadline'} · ${date(t.expires)}</li>`:''}${t.claimed?`<li>Claimed · ${date(t.claimed)}</li>`:''}</ol></article>`).join(''):'<p>Your earned, claimed and expired rewards will appear here.</p>'}</section>`;
+}
 function rewardPopup(i,rest=[]){
-  const [name,,,photo]=items[i],balance=state.counts[i];
-  sheet(`${rewardStage(photo)}<small>SIX STAMPS · REWARD UNLOCKED</small><h2>Hooray!</h2><p class="party-prize">A free ${name} for you.</p><p>${balance} stamps on this card. Claim one ${name} for six stamps; keep the rest for your next reward.</p><button class="qr" data-claim>${live?'Show QR to claim':'Claim reward'}</button>${rest.length?'<button class="bag-link" data-next>See next reward</button>':''}`, 'celebration-sheet');
+  const [name,,,photo]=items[i],balance=state.counts[i],selected=readyTickets(i)[0];
+  sheet(`${rewardStage(photo)}<small>SIX STAMPS · REWARD UNLOCKED</small><h2>Hooray!</h2><p class="party-prize">A free ${name} for you.</p><p>${balance} stamps on this card. Claim one ${name} for six stamps; keep the rest for your next reward.</p>${selected?clocks([selected]):''}<button class="qr" data-claim>${live?'Show QR to claim':'Claim reward'}</button>${rest.length?'<button class="bag-link" data-next>See next reward</button>':''}`, 'celebration-sheet');
   modal.querySelector('[data-next]')?.addEventListener('click',()=>{modal.close();rewardPopup(rest[0],rest.slice(1))});
   const claim=modal.querySelector('[data-claim]');
   claim.onclick=()=>{
@@ -138,9 +146,9 @@ function rewardPopup(i,rest=[]){
     form.onsubmit=async e=>{
       e.preventDefault();const table=Number(new FormData(form).get('table')),submit=form.querySelector('button');if(submit.disabled||!tableNumbers.includes(table))return;
       submit.disabled=true;
-      try{if(!claimPreview(i,table,requestId)){form.querySelector('[role=status]').textContent='This reward is no longer available.';return}}
+      try{if(!claimPreview(i,table,requestId,selected?.key)){form.querySelector('[role=status]').textContent='This reward is no longer available.';return}}
       catch{submit.disabled=false;form.querySelector('[role=status]').textContent='Could not save the order. Please try again.';return}
-      state=await load();render();pulse('success');modal.querySelector('h2').textContent='Reward claimed!';modal.querySelector('.party-prize').textContent=`One free ${name} for Table ${table}.`;modal.querySelector('.party-prize + p').textContent=`Saved in My orders. ${state.counts[i]} stamps remain on this card.`;
+      state=await load();render(true);modal.querySelector('.reward-clock')?.remove();pulse('success');modal.querySelector('h2').textContent='Reward claimed!';modal.querySelector('.party-prize').textContent=`One free ${name} for Table ${table}.`;modal.querySelector('.party-prize + p').textContent=`Saved in My orders. ${state.counts[i]} stamps remain on this card.`;
       form.remove();claim.hidden=false;claim.style.display='';claim.textContent='Done';claim.onclick=()=>modal.close();claim.focus();
     };
   };
@@ -214,8 +222,8 @@ function prepareDiningRoom(stage){
     assignTable();
   });
 }
-function render(){
- if(modal.open)modal.close();
+function render(keepDialog=false){
+ if(modal.open&&!keepDialog)modal.close();
  const dash=screen==='dashboard';
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
@@ -228,7 +236,7 @@ function render(){
  ${dash?'<section class="cafe-order" aria-label="Café ordering"></section>':''}
  <div class="collection"><h2>${dash?'Stamp cards':'Ready to claim'}</h2>${dash?`<div class="filters" role="group" aria-label="Filter stamp cards">${options.map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}" ${!state.id&&f!=='All cards'?'disabled':''} ${f==='Reward ready'?`aria-label="Reward ready${state.id?`: ${ready} cards`:''}"`:''}><span>${f==='Reward ready'?'Ready':f}</span>${f==='Reward ready'?`<b aria-hidden="true">${state.id?ready:'—'}</b>`:''}</button>`).join('')}</div>`:''}</div>
 
- <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div></main>`}</div>`;
+ <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div>${!dash?rewardsJournal():''}</main>`}</div>`;
  mountOrdering(app.querySelector('.cafe-order'));
  app.querySelector('.brand').onclick=restaurantDetails;
  prepareDiningRoom(app.querySelector('.cafe-divider > svg'));
@@ -307,3 +315,10 @@ window.addEventListener('wallet:order-complete',async e=>{state=await load();ren
 if(live)window.addEventListener('focus',()=>{if(!modal.open)boot()});
 
 document.addEventListener('visibilitychange',()=>{const heading=app.querySelector('.dashboard h1');if(!document.hidden&&heading)heading.textContent=greeting()});
+
+function tickRewards(){
+ if(document.hidden)return;const now=Date.now();
+ document.querySelectorAll('[data-end]').forEach(el=>{el.textContent=timeLeft(Number(el.dataset.end),now)});
+ if(!loading&&state.rewards?.some(t=>t.status==='ready'&&t.expires<=now))boot();
+}
+setInterval(tickRewards,1000);document.addEventListener('visibilitychange',tickRewards);

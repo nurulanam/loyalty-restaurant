@@ -249,3 +249,4 @@ html:not(.has-scrolled) header::before { inset-block-end:-14px; background:linea
 html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
 dialog[open]{overscroll-behavior:contain}
 html{overscroll-behavior-y:contain}
+.reward-clock{display:block;width:fit-content;margin:8px 0;padding:5px 9px;border-radius:8px;background:#f5eacb;color:#543e1e;font:600 .85rem/1.4 system-ui;font-variant-numeric:tabular-nums}.celebration-sheet .reward-clock{margin-inline:auto}.reward-journal{margin:22px 0;padding:18px;background:#fffdf7;border:1px solid #d6ddcf;border-radius:18px}.reward-journal h2:not(:first-child){margin-top:22px}.reward-journal article{border-top:1px solid #ddd;padding:12px 0}.reward-journal ol{padding-left:22px;line-height:1.6}
