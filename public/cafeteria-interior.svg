@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 112" fill="none" stroke="#80664e" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
+  <!-- The back wall: pendant lamps, daylight windows and the serving counter. -->
+  <g fill="#d6be97"><path d="M47 0v13m-11 9q2-10 11-10t11 10zM324 0v12m-11 9q2-10 11-10t11 10z"/></g>
+  <g fill="#dbe6de"><path d="M85 60V18q0-8 8-8h43q8 0 8 8v42zM151 60V18q0-8 8-8h43q8 0 8 8v42z"/></g>
+  <path d="M114 10v50m66-50v50M85 33h59m7 0h59M80 63h135"/>
+  <path fill="#e2cfad" d="M9 56h63v5H9zm4 5h55v22H13z"/><path d="M18 67h44m-37 0v12m26-12v12"/>
+  <path d="M22 54V35h20v19m-16-15h12m-10 4v4m7-4v4m-10 5h14m11 2v-9h10v9m0-7q8-1 3 5"/>
+  <path fill="#e6d6b9" d="M237 12h42v34h-42z"/><path d="M244 20h28m-28 7h18m-18 7h23"/>
+  <path d="M296 49h99m-93 3h87m-78-4v-9h10v9m0-7q7-1 3 4m12 3v-8h10v8m0-6q7-1 3 4m12 2v-9h10v9"/>
+  <path d="M0 84h440" opacity=".45"/>
+</svg>

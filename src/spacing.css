@@ -217,3 +217,15 @@ html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important
 /* Shift weight into a front-facing planted step while the side profile changes direction. */
 @keyframes step-turn { 0%,12%,17%,62%,66%,100% { opacity:0; transform:translateY(0); } 14%,15%,64% { opacity:1; transform:translateY(1px); } }
 @keyframes profile-pose { 0%,12%,17%,62%,66%,100% { opacity:1; } 14%,15%,64% { opacity:0; } }
+/* One back wall behind the controls and diners, independent of layout and input. */
+header::after {
+  content: ''; position: absolute; inset: 0 0 -38px; z-index: -1;
+  pointer-events: none;
+  background: url('/cafeteria-interior.svg') center bottom / auto 100% repeat-x;
+  opacity: calc(.26 * var(--scene-opacity, 1));
+  mask-image: linear-gradient(to bottom, #000b, #000 45%, #000b 76%, transparent);
+}
+html[data-cafe-hidden] header::after { visibility: hidden; }
+@media (prefers-contrast: more), (forced-colors: active) {
+  header::after { display: none; }
+}
