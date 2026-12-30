@@ -4,5 +4,5 @@ export function cardMessage(stamps, item, live) {
   if (remaining <= 0) return live
     ? `Show your QR at the counter to claim a free ${item}.`
     : `Your sample ${item} reward is ready. Preview rewards can’t be redeemed.`;
-  return `${remaining} more ${remaining === 1 ? 'stamp' : 'stamps'} for a free ${item}.${live ? '' : ' Preview balance only.'}`;
+  return `${remaining} more ${remaining === 1 ? 'stamp' : 'stamps'} for a free ${item}.`;
 }
