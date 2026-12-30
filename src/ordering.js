@@ -25,7 +25,7 @@ async function loadMenu(){
   })();return pending;
 }
 let category='All',limit=3;
-const tableNumbers=Array.from({length:12},(_,i)=>i+1);
+import {tableNumbers} from './order-ledger.mjs';
 const photo=p=>image(p)||'/table-club.webp';
 const sheet=document.createElement('dialog');sheet.className='order-sheet';document.body.append(sheet);
 function display(title,markup){

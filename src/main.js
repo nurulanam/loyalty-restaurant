@@ -1,3 +1,4 @@
+import {tableNumbers} from './order-ledger.mjs';
 import {rewardStage} from './reward-party';
 import {cafeMenu} from './cafe-menu.mjs';
 import { mountOrdering } from './ordering';
@@ -121,7 +122,22 @@ function rewardPopup(i,rest=[]){
   const [name,,,photo]=items[i],balance=state.counts[i];
   sheet(`${rewardStage(photo)}<small>SIX STAMPS · REWARD UNLOCKED</small><h2>Hooray!</h2><p class="party-prize">A free ${name} for you.</p><p>${balance} stamps on this card. Claim one ${name} for six stamps; keep the rest for your next reward.</p><button class="qr" data-claim>${live?'Show QR to claim':'Claim reward'}</button>${rest.length?'<button class="bag-link" data-next>See next reward</button>':''}`, 'celebration-sheet');
   modal.querySelector('[data-next]')?.addEventListener('click',()=>{modal.close();rewardPopup(rest[0],rest.slice(1))});
-  modal.querySelector('[data-claim]').onclick=async e=>{e.currentTarget.disabled=true;modal.close();if(live)return pass();const claimed=claimPreview(i);state=await load();render();if(!claimed)return; pulse('success');sheet(`<small>TABLE CLUB / REWARD</small><h2>Reward claimed</h2><p>One ${name} claimed in your preview wallet. ${state.counts[i]} stamps remain on this card.</p><button class="qr">${rest.length?'See next reward':'Done'}</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();if(rest.length)rewardPopup(rest[0],rest.slice(1))}};
+  const claim=modal.querySelector('[data-claim]');
+  claim.onclick=()=>{
+    if(live){modal.close();return pass()}
+    const requestId=crypto.randomUUID();
+    claim.hidden=true;claim.style.display='none';
+    claim.insertAdjacentHTML('afterend',`<form class="reward-form"><fieldset class="picks tables"><legend>Which table is this reward for?</legend>${tableNumbers.map(n=>`<label><input type="radio" name="table" value="${n}" required><span>${n}</span></label>`).join('')}</fieldset><p>One free ${name}. No kitchen ticket is sent in this preview.</p><button class="qr">Place reward order</button><p role="status"></p></form>`);
+    const form=modal.querySelector('.reward-form');form.querySelector('input').focus();
+    form.onsubmit=async e=>{
+      e.preventDefault();const table=Number(new FormData(form).get('table')),submit=form.querySelector('button');if(submit.disabled||!tableNumbers.includes(table))return;
+      submit.disabled=true;
+      try{if(!claimPreview(i,table,requestId)){form.querySelector('[role=status]').textContent='This reward is no longer available.';return}}
+      catch{submit.disabled=false;form.querySelector('[role=status]').textContent='Could not save the order. Please try again.';return}
+      state=await load();render();pulse('success');modal.querySelector('h2').textContent='Reward claimed!';modal.querySelector('.party-prize').textContent=`One free ${name} for Table ${table}.`;modal.querySelector('.party-prize + p').textContent=`Saved in My orders. ${state.counts[i]} stamps remain on this card.`;
+      form.remove();claim.hidden=false;claim.style.display='';claim.textContent='Done';claim.onclick=()=>modal.close();claim.focus();
+    };
+  };
 }
 function detail(i){const n=state.counts[i];if(n>=6)return rewardPopup(i);sheet(`<img class="detailimg" src="${items[i][3]}" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
 // Native document scrolling moves the scene; JS only pauses it once covered.
