@@ -175,3 +175,25 @@ html[data-cafe-hidden] .cafe-divider * { animation-play-state: paused !important
   6%,12%,19% { transform: rotate(var(--lift)); }
   9%,15% { transform: rotate(var(--wave)); }
 }
+/* Diners cross table boundaries, but leave the scene at the viewport edge. */
+.cafe-divider { overflow-x: clip; overflow-y: visible; }
+.dining-table { mask-image: none; }
+.traveler,.pivot-pose { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.quiet-motion) .away .seated { animation: vacant-seat var(--outing) var(--leave-delay) both; }
+  html:not(.quiet-motion) .away .traveler { animation: guest-trip var(--outing) var(--leave-delay) linear both; }
+  html:not(.quiet-motion) .away .guest-step { animation: guest-stride .55s ease-in-out alternate infinite; }
+  html:not(.quiet-motion) .away .opposite { animation-direction: alternate-reverse; }
+  html:not(.quiet-motion) .pivot-pose { animation: step-turn var(--round) linear infinite; }
+  html:not(.quiet-motion) .server-facing { animation: face-route var(--round) linear infinite, profile-pose var(--round) linear infinite; }
+}
+@keyframes guest-trip {
+  0%,100% { opacity:0; transform:translateX(0); }
+  2%,98% { opacity:1; transform:translateX(0); }
+  34%,62% { opacity:1; transform:translateX(var(--exit-x)); }
+}
+@keyframes vacant-seat { 0%,100% { opacity:1; } 2%,98% { opacity:0; } }
+@keyframes guest-stride { from { transform:rotate(-22deg); } to { transform:rotate(24deg); } }
+/* Shift weight into a front-facing planted step while the side profile changes direction. */
+@keyframes step-turn { 0%,12%,17%,62%,66%,100% { opacity:0; transform:translateY(0); } 14%,15%,64% { opacity:1; transform:translateY(1px); } }
+@keyframes profile-pose { 0%,12%,17%,62%,66%,100% { opacity:1; } 14%,15%,64% { opacity:0; } }

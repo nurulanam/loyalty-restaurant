@@ -137,9 +137,27 @@ function prepareDiningRoom(stage){
   const seats=[first,...['44%','70%'].map(x=>{
     const table=first.cloneNode(true);table.setAttribute('x',x);stage.append(table);return table;
   })];
+  const visitLimit=()=>1+Math.floor(Math.random()*2);
+  const remaining=new Map(seats.map(table=>[table,visitLimit()]));
+  function changeGuests(table){
+    const guests=[...table.querySelectorAll('.seat')];
+    if(Math.random()<.5)guests.reverse();
+    guests.forEach((seat,i)=>{
+      seat.style.setProperty('--exit-x',`${Math.ceil(window.innerWidth-seat.getBoundingClientRect().left+32)}px`);
+      seat.style.setProperty('--leave-delay',`${i*.55}s`);
+      seat.style.setProperty('--outing',`${9+Math.random()*1.5+i*3}s`);
+      seat.classList.add('away');
+      const finish=e=>{
+        if(e.animationName!=='guest-trip')return;
+        seat.classList.remove('away');seat.removeEventListener('animationend',finish);
+      };
+      seat.addEventListener('animationend',finish);
+    });
+  }
   let previous;
   function assignTable(){
-    const available=seats.filter(table=>table!==previous);
+    const available=seats.filter(table=>table!==previous&&!table.querySelector('.away'));
+    if(!available.length)return;
     previous=available[Math.floor(Math.random()*available.length)];
     seats.forEach(table=>table.classList.toggle('receiving',table===previous));
     previous.dataset.caller=Math.random()<0.5?'left':'right';
@@ -149,7 +167,11 @@ function prepareDiningRoom(stage){
   // Wider scenes get more travel time instead of making the server race across them.
   stage.style.setProperty('--round',`${Math.max(15,stage.clientWidth/28)}s`);
   stage.querySelector('.delivery-walk').addEventListener('animationiteration',e=>{
-    if(e.animationName==='walk-to-table')assignTable();
+    if(e.animationName!=='walk-to-table')return;
+    const left=remaining.get(previous)-1;
+    if(!left)changeGuests(previous);
+    remaining.set(previous,left||visitLimit());
+    assignTable();
   });
 }
 function render(){
