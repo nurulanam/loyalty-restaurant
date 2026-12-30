@@ -1,8 +1,9 @@
+import {backNavigation} from './back-nav.mjs';
 import {timeLeft} from './reward-window.mjs';
 import {tableNumbers} from './order-ledger.mjs';
 import {rewardStage} from './reward-party';
 import {cafeMenu} from './cafe-menu.mjs';
-import { mountOrdering,mountOrderPage,profileOrdersAction,showOrders } from './ordering';
+import { mountOrdering,mountOrderPage,profileOrdersAction,showOrders,backOrder,orderSnapshot,restoreOrder } from './ordering';
 import { inboxMessage, recordDelivery } from './practice-alerts.mjs';
 import { greeting, dashboardActivity } from './greeting.mjs';
 import cafeSeparator from './cafe-separator.svg?raw';
@@ -76,7 +77,9 @@ function showPreferences(){
 function stamps(n,i){if(n==null)return '<p class="offlineBalance">Stamp balance unavailable</p>';return `<div class="stamps" role="img" aria-label="${Math.min(n,6)} of 6 stamps">${Array.from({length:6},(_,j)=>`<span class="${j<n?'filled':''}">${I(j===5?'gift':items[i][2])}</span>`).join('')}</div>`}function cards(){if(!state.id)return loading?'<div class="placeholder" aria-hidden="true"></div>':'<p class="empty-cards">Reconnect to see your stamp cards.</p>';return items.map(([name,cat,icon],i)=>{const n=state.id?progress(state.counts[i]).marks:null;if(!showsStampCard(state.counts[i],filter))return '';return `<button class="card c${i}" data-id="${i}" aria-label="${n===6?`Claim ${name} reward`:`View ${name} card: ${n} of 6 stamps`}"><div class="photo"><img src="${items[i][3]}" alt=""><b>${I(icon)} ${cat}</b>${readyTickets(i).length?`<span class="card-deadline">${clocks(readyTickets(i).slice(0,1))}</span>`:''}</div><section><h3>${name}</h3>${stamps(n,i)}<footer><strong>${n===null?'Balance unavailable':n===6?I('gift')+' Reward ready':n+' / 6 stamps'}</strong><span>${n===6?'Claim reward':'View card'} ${I('chevron-right')}</span></footer></section></button>`}).join('')||(filter==='Reward ready'?'<div class="empty-cards"><strong>Your first reward starts with one stamp.</strong><p>Collect six stamps on the same card to earn a free item.</p><button class="qr" data-browse>Browse stamp cards</button></div>':filter==='All cards'?'<p class="empty-cards">Your first stamp on an item starts its card here.</p>':'<p class="empty-cards">No cards in progress. Choose All cards to see your collection.</p>')}const app=document.querySelector('#app');
 let screen='dashboard',historyLimit=5;
 const options=['All cards','In progress','Reward ready'];
+const navigation=backNavigation();
 function visit(next, selected='All cards') {
+  navigation.visit({screen,filter,scroll:window.scrollY,order:screen==='order'?orderSnapshot():null},next);
   if(next!==screen)historyLimit=5;
   screen=next;filter=selected;render();window.scrollTo(0,0);
 }
@@ -351,3 +354,15 @@ function tickRewards(){
  if(!loading&&state.rewards?.some(t=>t.status==='ready'&&t.expires<=now))boot();
 }
 setInterval(tickRewards,1000);document.addEventListener('visibilitychange',tickRewards);
+
+// Synchronously tell the native dispatcher whether this committed Back action
+// was consumed, needs an exit hint, or confirms the second root gesture.
+window.tableClubBack=()=>{
+  if(modal.open){modal.close();navigation.clearExit();return 'handled'}
+  if(screen==='order'&&backOrder()){navigation.clearExit();return 'handled'}
+  const result=navigation.back();if(!result.page)return result;
+  const page=result.page;screen=page.screen;filter=page.filter;render();
+  if(page.order)restoreOrder(page.order);window.scrollTo(0,page.scroll);return 'handled';
+};
+document.addEventListener('pointerdown',()=>navigation.clearExit(),{passive:true});
+document.addEventListener('visibilitychange',()=>navigation.clearExit());

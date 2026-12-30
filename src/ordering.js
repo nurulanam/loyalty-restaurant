@@ -33,6 +33,10 @@ const photo=p=>image(p)||'/table-club.webp';
 const sheet=document.createElement('section');sheet.className='order-sheet order-page';
 let navigate;
 export function mountOrderPage(node){node.append(sheet)}
+let currentOrder=null,previousItem=null;
+export const orderSnapshot=()=>({currentOrder,previousItem});
+export function restoreOrder(snapshot){previousItem=snapshot.previousItem;const view=snapshot.currentOrder;if(view==='orders')showOrders();else if(view==='bag')openBag();else choose(view)}
+export function backOrder(){if(currentOrder==='bag'&&previousItem){const p=previousItem;previousItem=null;choose(p);return true}return false}
 function backToMenu(){navigate('dashboard');const menu=document.querySelector('.cafe-order');menu?.scrollIntoView({block:'start'});menu?.querySelector('button')?.focus({preventScroll:true})}
 function display(title,markup,inlineHeader=false){
   const back='<button class="bag-link order-back">← Café menu</button>';
@@ -61,7 +65,7 @@ export function profileOrdersAction(icon){
   if(!site)return `<button type="button" data-profile-orders>${icon} My orders</button>`;
   return menu?`<a href="${esc(trusted(menu.orders||menu.account).href)}" target="_blank" rel="noopener">${icon} My orders</a>`:`<button type="button" data-profile-orders>${icon} My orders</button>`;
 }
-export function showOrders(){
+export function showOrders(){currentOrder='orders';previousItem=null;
   if(site){display('My orders',`<p>Open your café account to view your orders.</p><button class="bag-link" data-store>Load account link</button>`,true);
     const btn=sheet.querySelector('[data-store]');btn.onclick=async()=>{btn.disabled=true;await loadMenu();if(menu){btn.outerHTML=profileOrdersAction('')}else{btn.disabled=false;btn.textContent='Retry account link'}};btn.click();return}
 
@@ -71,7 +75,7 @@ export function showOrders(){
   });display('My orders',rows.join('')||'<p>No orders yet. Your completed table orders will appear here.</p>',true);
 
 }
-function choose(p){
+function choose(p){currentOrder=p;previousItem=null;
   const groups=p.groups||[];
   const left=p.max-[...cart.values()].filter(l=>l.id===p.id).reduce((sum,l)=>sum+l.qty,0);
   display(p.name,`<small>${esc(categoryOf(p))}</small><h2>${esc(p.name)}</h2>${image(p)?`<img class="menu-detail-photo" src="${esc(image(p))}" alt="">`:''}<p>${esc(p.description||'Select a quantity for your bag.')}</p><form>${groups.map(([label,...options],i)=>`<fieldset class="picks"><legend>${esc(label)}</legend>${options.map(([text,extra],j)=>`<label><input type="radio" name="opt${i}" value="${j}" ${j===0?'checked':''}><span>${esc(text)}${extra?' + '+money(extra):''}</span></label>`).join('')}</fieldset>`).join('')}<fieldset class="picks"><legend>Quantity</legend><div class="stepper"><button type="button" data-minus aria-label="Decrease quantity">−</button><output aria-live="polite">1</output><button type="button" data-plus aria-label="Increase quantity">+</button></div></fieldset><button class="qr order-review" ${left<1?'disabled':''}></button></form>`);
@@ -81,7 +85,7 @@ function choose(p){
   form.querySelector('[data-minus]').onclick=()=>{qty--;update()};form.querySelector('[data-plus]').onclick=()=>{qty++;update()};
   form.oninput=update;update();form.onsubmit=e=>{e.preventDefault();if(button.disabled||qty<1||qty>left)return;const l=line();cart.set(l.key,{...l,qty:(cart.get(l.key)?.qty||0)+qty});receipt='';paint();openBag()};
 }
-function openBag(){
+function openBag(){if(!sheet.isConnected)previousItem=null;else if(currentOrder&&typeof currentOrder==='object')previousItem=currentOrder;currentOrder='bag';
   const lines=[...cart.values()];if(!lines.length){backToMenu();return}
   const link=site?trusted(site+'/'):null;if(link)link.searchParams.set('tc_basket',basketLines(new Map(lines.map(l=>[l.id,l.qty]))));
   display('Your bag',`<small>CAFÉ ORDER</small><h2>Your bag</h2><ul>${lines.map((l,i)=>`<li><span>${l.qty} × ${esc(l.name)}<br><small>${esc(l.details)}</small></span><b>${money(l.unit*l.qty)}</b><button data-remove="${i}" aria-label="Remove ${esc(l.name)}">Remove</button></li>`).join('')}</ul><p><strong>Subtotal: ${money(total())}</strong></p><form><fieldset class="picks tables"><legend>Choose your table</legend>${tableNumbers.map(n=>`<label><input name="table" type="radio" value="${n}" required><span>${n}</span></label>`).join('')}</fieldset><p>${link?'The store confirms the final price at checkout.':'Table order preview. No payment or kitchen ticket will be sent.'}</p><button class="qr">${link?'Continue to checkout':'Complete table order'}</button></form>`);

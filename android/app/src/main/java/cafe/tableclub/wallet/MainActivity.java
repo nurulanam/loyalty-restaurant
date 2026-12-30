@@ -1,6 +1,8 @@
 package cafe.tableclub.wallet;
 
 import android.os.Bundle;
+import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.core.splashscreen.SplashScreen;
@@ -29,6 +31,18 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WalletLaunch.class);
         registerPlugin(WalletFeedback.class);
         super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (getBridge() == null || getBridge().getWebView() == null) return;
+                getBridge().getWebView().evaluateJavascript(
+                    "typeof window.tableClubBack==='function' ? window.tableClubBack() : 'handled'", result -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if ("\"exit\"".equals(result)) finish();
+                        else if ("\"hint\"".equals(result)) Toast.makeText(MainActivity.this,
+                            "Tap back again to exit", Toast.LENGTH_SHORT).show();
+                    });
+            }
+        });
         splash.setOnExitAnimationListener(provider -> {
             launchOverlay = provider;
             if (ready || getBridge() == null) releaseLaunch();
