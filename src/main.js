@@ -136,12 +136,12 @@ function rewardsJournal(){
  const rows=[...(state.rewards||[])].sort((a,b)=>(b.claimed||b.earned)-(a.claimed||a.earned));
  return `<section class="reward-journal"><h2>Reward history</h2>${!state.rewards?'<p>Reward timelines are unavailable for this wallet.</p>':rows.length?rows.slice(0,historyLimit).map(t=>`<article class="journal-entry"><img src="${items[t.index]?.[3]||'/table-club.webp'}" alt="" loading="lazy"><div><div class="history-heading"><h3>${items[t.index]?.[0]||'Café reward'}</h3><span class="reward-status status-${t.status}">${t.status==='ready'?'Ready to claim':t.status==='claimed'?'Claimed':'Expired'}</span></div><div class="history-dates">${[t.earned!=null&&date('Earned',t.earned),t.expires&&date(t.status==='expired'?'Expired':'Claim by',t.expires),t.claimed&&date('Claimed',t.claimed)].filter(Boolean).join('<i aria-hidden="true">|</i>')}</div></div></article>`).join(''):'<p>Your earned, claimed and expired rewards will appear here.</p>'}${rows.length>historyLimit?`<button class="bag-link journal-more">Load more · ${rows.length-historyLimit} remaining</button>`:''}</section>`;
 }
-function rewardPopup(i,rest=[]){
+function rewardPopup(i,rest=[],startClaim=false){
   const [name,,,photo]=items[i],balance=state.counts[i],selected=readyTickets(i)[0];
   sheet(`${rewardStage(photo)}<small>SIX STAMPS · REWARD UNLOCKED</small><h2>Hooray!</h2><p class="party-prize">A free ${name} for you.</p><p>${balance} stamps on this card. Claim one ${name} for six stamps; keep the rest for your next reward.</p>${selected?`<div class="claim-countdown"><small>TIME TO CLAIM</small>${clocks([selected])}</div>`:''}<button class="qr" data-claim>${live?'Show QR to claim':'Claim reward'}</button>${rest.length?'<button class="bag-link" data-next>See next reward</button>':''}`, 'celebration-sheet');
   modal.querySelector('[data-next]')?.addEventListener('click',()=>{modal.close();rewardPopup(rest[0],rest.slice(1))});
   const claim=modal.querySelector('[data-claim]');
-  claim.onclick=()=>{
+  function beginClaim(){
     if(live){modal.close();return pass()}
     const requestId=crypto.randomUUID();
     claim.hidden=true;claim.style.display='none';
@@ -155,10 +155,12 @@ function rewardPopup(i,rest=[]){
       state=await load();render(true);modal.querySelector('.claim-countdown')?.remove();pulse('success');modal.querySelector('h2').textContent='Reward claimed!';modal.querySelector('.party-prize').textContent=`One free ${name} for Table ${table}.`;modal.querySelector('.party-prize + p').textContent=`Saved in My orders. ${state.counts[i]} stamps remain on this card.`;
       form.remove();claim.hidden=false;claim.style.display='';claim.textContent='Done';claim.onclick=()=>modal.close();claim.focus();
     };
-  };
+  }
+  claim.onclick=beginClaim;
+  if(startClaim)beginClaim();
 }
 function detail(i){
-  const n=state.counts[i];if(n>=6)return rewardPopup(i);
+  const n=state.counts[i];if(n>=6)return live?pass():rewardPopup(i,[],true);
   sheet(`<h2>${items[i][0]}</h2><img class="detailimg" src="${items[i][3]}" alt=""><small>LOYALTY CARD / 0${i+1}</small>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p>`,'stamp-detail');
 }
 // Native document scrolling moves the scene; JS only pauses it once covered.
