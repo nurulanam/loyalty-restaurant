@@ -2,7 +2,7 @@ import {timeLeft} from './reward-window.mjs';
 import {tableNumbers} from './order-ledger.mjs';
 import {rewardStage} from './reward-party';
 import {cafeMenu} from './cafe-menu.mjs';
-import { mountOrdering } from './ordering';
+import { mountOrdering,mountOrderPage } from './ordering';
 import { inboxMessage, recordDelivery } from './practice-alerts.mjs';
 import { greeting, dashboardActivity } from './greeting.mjs';
 import cafeSeparator from './cafe-separator.svg?raw';
@@ -232,7 +232,7 @@ function render(keepDialog=false){
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
  app.innerHTML=`<div class="wallet-surface"><header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="My profile" ${screen==='profile'?'aria-current="page"':''}>${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span>
- ${screen==='profile'?profilePage(totals):`<main class="${dash?'dashboard':'rewards'}">${dash?`<h1>${greeting()}</h1>`:'<div class="rewards-heading"><h1>My rewards</h1><button class="policy-help" aria-label="View redemption policy" aria-haspopup="dialog"><span aria-hidden="true">?</span></button></div>'}${activity?`<button class="intro activity-link">${activity.text} ${I('arrow-right')}</button>`:''}
+ ${screen==='order'?'<main class="commerce-page"></main>':screen==='profile'?profilePage(totals):`<main class="${dash?'dashboard':'rewards'}">${dash?`<h1>${greeting()}</h1>`:'<div class="rewards-heading"><h1>My rewards</h1><button class="policy-help" aria-label="View redemption policy" aria-haspopup="dialog"><span aria-hidden="true">?</span></button></div>'}${activity?`<button class="intro activity-link">${activity.text} ${I('arrow-right')}</button>`:''}
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
  ${dash&&state.id?`<section class="wallet-summary" aria-label="Wallet balance"><div class="stamp-total"><span>${I('stamp')} Stamp balance</span><strong>${totals.stamps}</strong></div><div class="wallet-metrics"><button type="button" data-summary="ready"><span>${I('gift')}<b>${totals.rewards}</b>${I('arrow-right')}</span>Rewards ready</button><button type="button" data-summary="progress"><span>${I('wallet-cards')}<b>${totals.collecting}</b>${I('arrow-right')}</span>In progress</button></div></section>`:''}
@@ -240,7 +240,7 @@ function render(keepDialog=false){
  ${dash?`<div class="collection"><h2>Stamp cards</h2><div class="filters" role="group" aria-label="Filter stamp cards">${options.map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}" ${!state.id&&f!=='All cards'?'disabled':''} ${f==='Reward ready'?`aria-label="Reward ready${state.id?`: ${ready} cards`:''}"`:''}><span>${f==='Reward ready'?'Ready':f}</span>${f==='Reward ready'?`<b aria-hidden="true">${state.id?ready:'—'}</b>`:''}</button>`).join('')}</div></div>`:''}
 
  <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div>${!dash?rewardsJournal():''}</main>`}</div>`;
- mountOrdering(app.querySelector('.cafe-order'));
+ mountOrdering(app.querySelector('.cafe-order'),visit);
  app.querySelector('.brand').onclick=restaurantDetails;
  prepareDiningRoom(app.querySelector('.cafe-divider > svg'));
  updateDock();
@@ -251,6 +251,7 @@ function render(keepDialog=false){
    else {const menu=app.querySelector('.cafe-order');menu.tabIndex=-1;menu.focus({preventScroll:true});menu.scrollIntoView({block:'center'})}
  });
  app.querySelector('.profile').onclick=()=>{if(screen!=='profile'){visit('profile');app.querySelector('h1').focus({preventScroll:true})}};
+ if(screen==='order'){mountOrderPage(app.querySelector('.commerce-page'));return}
  if(screen==='profile'){bindPreferences();return}
  app.querySelector('[data-summary="ready"]')?.addEventListener('click',()=>visit('rewards','Reward ready'));
  app.querySelector('[data-summary="progress"]')?.addEventListener('click',()=>{

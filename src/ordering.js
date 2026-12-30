@@ -1,3 +1,4 @@
+import {menuMoney} from './menu-money.mjs';
 import {categoryOf,menuCategories} from './menu-categories.mjs';
 import {completePreview,orderHistory,live} from './data';
 import {basketLines} from './basket.mjs';
@@ -8,7 +9,7 @@ const site=import.meta.env.VITE_WP_SITE?.replace(/\/+$/,'');
 const cart=new Map();
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let menu=site?null:sample, pending=null, error=false, host, receipt='';
-const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:menu.currency,minimumFractionDigits:menu.digits,maximumFractionDigits:menu.digits}).format(n/(10**menu.digits));
+const money=n=>menuMoney(n,menu.currency,menu.digits);
 function trusted(url){const u=new URL(url,site+'/');if(u.protocol!=='https:' || u.origin!==new URL(site).origin)throw Error('Invalid store URL');return u}
 function image(p){if(!p.image)return '';if(!site)return p.image;try{const u=new URL(p.image);return u.protocol==='https:'?u.href:''}catch{return ''}}
 async function loadMenu(){
@@ -28,10 +29,14 @@ async function loadMenu(){
 let category='All',limit=3;
 import {tableNumbers} from './order-ledger.mjs';
 const photo=p=>image(p)||'/table-club.webp';
-const sheet=document.createElement('dialog');sheet.className='order-sheet';document.body.append(sheet);
+const sheet=document.createElement('section');sheet.className='order-sheet order-page';
+let navigate;
+export function mountOrderPage(node){node.append(sheet)}
+function backToMenu(){navigate('dashboard');const menu=document.querySelector('.cafe-order');menu?.scrollIntoView({block:'start'});menu?.querySelector('button')?.focus({preventScroll:true})}
 function display(title,markup){
-  sheet.setAttribute('aria-label',title);sheet.innerHTML=`<button class="close" aria-label="Close">×</button>${markup}`;
-  sheet.querySelector('.close').onclick=()=>sheet.close();if(!sheet.open)sheet.showModal();
+  sheet.setAttribute('aria-label',title);sheet.innerHTML=`<button class="bag-link order-back">← Café menu</button>${markup.replace('<h2>','<h1 tabindex="-1">').replace('</h2>','</h1>')}`;
+  sheet.querySelector('.order-back').onclick=backToMenu;
+  if(!sheet.isConnected)navigate('order');window.scrollTo(0,0);sheet.querySelector('h1')?.focus({preventScroll:true});
 }
 const total=()=>[...cart.values()].reduce((s,l)=>s+l.qty*l.unit,0);
 function paint(){
@@ -64,13 +69,13 @@ function choose(p){
   form.oninput=update;update();form.onsubmit=e=>{e.preventDefault();if(button.disabled||qty<1||qty>left)return;const l=line();cart.set(l.key,{...l,qty:(cart.get(l.key)?.qty||0)+qty});receipt='';paint();openBag()};
 }
 function openBag(){
-  const lines=[...cart.values()];if(!lines.length){sheet.close();paint();return}
+  const lines=[...cart.values()];if(!lines.length){backToMenu();return}
   const link=site?trusted(site+'/'):null;if(link)link.searchParams.set('tc_basket',basketLines(new Map(lines.map(l=>[l.id,l.qty]))));
-  display('Your bag',`<small>CAFÉ ORDER</small><h2>Your bag</h2><ul>${lines.map((l,i)=>`<li><span>${l.qty} × ${esc(l.name)}<br><small>${esc(l.details)}</small></span><b>${money(l.unit*l.qty)}</b><button data-remove="${i}" aria-label="Remove ${esc(l.name)}">Remove</button></li>`).join('')}</ul><p><strong>Subtotal: ${money(total())}</strong></p><button class="bag-link" data-menu>Back to menu</button><form><fieldset class="picks tables"><legend>Choose your table</legend>${tableNumbers.map(n=>`<label><input name="table" type="radio" value="${n}" required><span>${n}</span></label>`).join('')}</fieldset><p>${link?'The store confirms the final price at checkout.':'Table order preview. No payment or kitchen ticket will be sent.'}</p><button class="qr">${link?'Continue to checkout':'Complete table order'}</button></form>`);
-  sheet.querySelector('[data-menu]').onclick=()=>sheet.close();sheet.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.delete(lines[Number(b.dataset.remove)].key);paint();openBag()});
+  display('Your bag',`<small>CAFÉ ORDER</small><h2>Your bag</h2><ul>${lines.map((l,i)=>`<li><span>${l.qty} × ${esc(l.name)}<br><small>${esc(l.details)}</small></span><b>${money(l.unit*l.qty)}</b><button data-remove="${i}" aria-label="Remove ${esc(l.name)}">Remove</button></li>`).join('')}</ul><p><strong>Subtotal: ${money(total())}</strong></p><form><fieldset class="picks tables"><legend>Choose your table</legend>${tableNumbers.map(n=>`<label><input name="table" type="radio" value="${n}" required><span>${n}</span></label>`).join('')}</fieldset><p>${link?'The store confirms the final price at checkout.':'Table order preview. No payment or kitchen ticket will be sent.'}</p><button class="qr">${link?'Continue to checkout':'Complete table order'}</button></form>`);
+  sheet.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.delete(lines[Number(b.dataset.remove)].key);paint();openBag()});
   const form=sheet.querySelector('form');form.onsubmit=e=>{e.preventDefault();const table=Number(new FormData(form).get('table'));if(!tableNumbers.includes(table)||!cart.size)return;
     if(link){link.searchParams.set('tc_table',String(table));window.open(link.href,'_blank','noopener');return}
-    const unlocked=completePreview(lines,table);receipt=`Table ${table} · ${lines.map(l=>`${l.qty} × ${l.name}${l.details?' ('+l.details+')':''}`).join(', ')} · ${money(total())}. ${!live?'Item stamps added to your preview wallet. ':''}No order was sent.`;cart.clear();sheet.close();paint();if(!live)window.dispatchEvent(new CustomEvent('wallet:order-complete',{detail:unlocked}));
+    const unlocked=completePreview(lines,table);receipt=`Table ${table} · ${lines.map(l=>`${l.qty} × ${l.name}${l.details?' ('+l.details+')':''}`).join(', ')} · ${money(total())}. ${!live?'Item stamps added to your preview wallet. ':''}No order was sent.`;cart.clear();backToMenu();if(!live)window.dispatchEvent(new CustomEvent('wallet:order-complete',{detail:unlocked}));
   };
 }
-export function mountOrdering(node){host=node;if(!node)return;paint();if(site&&!menu&&!error)loadMenu()}
+export function mountOrdering(node,visit){navigate=visit;host=node;if(!node)return;paint();if(site&&!menu&&!error)loadMenu()}
