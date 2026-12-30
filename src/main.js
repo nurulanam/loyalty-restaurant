@@ -220,7 +220,7 @@ function render(){
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
- app.innerHTML=`<header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="My profile" ${screen==='profile'?'aria-current="page"':''}>${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span>
+ app.innerHTML=`<div class="wallet-surface"><header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="My profile" ${screen==='profile'?'aria-current="page"':''}>${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span>
  ${screen==='profile'?profilePage(totals):`<main class="${dash?'dashboard':'rewards'}"><h1>${dash?greeting():'My rewards'}</h1><p class="intro">${!state.id?'':dash?(totals.rewards ? (live?'A treat is ready for you. Show your QR to claim it.':'Your sample reward is ready. Take a look in Rewards.') : 'Stopping by today? Show your QR to collect a stamp.'):ready?(live?'Show your QR to staff to claim a free item.':'These preview rewards can’t be redeemed at the counter.'):'Earn a free item with six purchases on the same card.'}</p>
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
@@ -228,7 +228,7 @@ function render(){
  ${dash?'<section class="cafe-order" aria-label="Café ordering"></section>':''}
  <div class="collection"><h2>${dash?'Stamp cards':'Ready to claim'}</h2>${dash?`<div class="filters" role="group" aria-label="Filter stamp cards">${options.map(f=>`<button aria-pressed="${filter===f}" class="${filter===f?'active':''}" data-filter="${f}" ${!state.id&&f!=='All cards'?'disabled':''} ${f==='Reward ready'?`aria-label="Reward ready${state.id?`: ${ready} cards`:''}"`:''}><span>${f==='Reward ready'?'Ready':f}</span>${f==='Reward ready'?`<b aria-hidden="true">${state.id?ready:'—'}</b>`:''}</button>`).join('')}</div>`:''}</div>
 
- <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="refresh-row"><button id="refresh-wallet" ${loading?'disabled':''}>Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`}`;
+ <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div></main>`}</div>`;
  mountOrdering(app.querySelector('.cafe-order'));
  app.querySelector('.brand').onclick=restaurantDetails;
  prepareDiningRoom(app.querySelector('.cafe-divider > svg'));
@@ -246,17 +246,14 @@ function render(){
    refreshing=true;
    const cue=app.querySelector('.pull-cue'),started=performance.now();
    cue.hidden=false;cue.dataset.spinning='';cue.setAttribute('aria-label','Refreshing wallet');
-   app.querySelector('#refresh-status').textContent='Refreshing…';
    try{await boot();pulse(state.id?'success':'error')}finally{
      // Keep the indicator perceptible for local fixtures without delaying wallet data.
      await new Promise(resolve=>setTimeout(resolve,Math.max(0,420-(performance.now()-started))));
      refreshing=false;
      const current=app.querySelector('.pull-cue');current.hidden=true;delete current.dataset.spinning;
    }
-   const status=app.querySelector('#refresh-status');if(status)status.textContent=state.id?'Wallet refreshed.':'Unable to refresh. Check your connection.';
  };
- app.querySelector('#refresh-wallet').onclick=refresh;
- bindPull(app.querySelector('main'),app.querySelector('.pull-cue'),refresh,()=>pulse('tick'),()=>loading||refreshing);
+ bindPull(app.querySelector('.wallet-surface'),app.querySelector('.pull-cue'),refresh,()=>pulse('tick'),()=>loading||refreshing);
  app.querySelector('#retry')?.addEventListener('click',boot);
  const grid=app.querySelector('.grid');
  grid.onclick=e=>{if(e.target.closest('[data-browse]'))return visit('dashboard');const card=e.target.closest('[data-id]');if(card)detail(+card.dataset.id)};

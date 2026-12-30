@@ -1,5 +1,5 @@
 // Lock to a downward gesture only after a short dead zone.
-const threshold = 84;
+const threshold = 112;
 export const pullProgress = distance => Math.max(0, Math.min(1, distance / threshold));
 export function pullPhase(dx, dy) {
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return 'idle';
@@ -13,7 +13,7 @@ export function bindPull(surface, label, refresh, onArmed=()=>{}, busy=()=>false
   surface.addEventListener('touchstart', e=>{
     if(busy())return;
     reset();
-    if(window.scrollY>0 || e.touches.length!==1 || e.target.closest('button,input,a'))return;
+    if(window.scrollY>0 || e.touches.length!==1 || e.target.closest('input,textarea,select,dialog') || document.querySelector('dialog[open]'))return;
     const t=e.touches[0];origin=[t.clientX,t.clientY];
   },{passive:true});
   surface.addEventListener('touchmove',e=>{
