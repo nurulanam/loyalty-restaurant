@@ -6,7 +6,7 @@
     <path class="delivery-leg front" d="m8 23 1 5-3 5h-2"/><path class="delivery-leg back" d="m11 23 1 5 3 5h2"/>
     <g class="delivery-arm"><path d="m10 13 5 5 9-3"/><g class="carried-plate" stroke="#985337" fill="#f4ce90"><path d="M18 12q4-7 9 0zM17 13h12"/></g></g>
   </g></g>
-  <svg x="77%" width="76" height="38" viewBox="0 0 76 38" overflow="visible">
+  <svg class="dining-table" x="18%" width="76" height="38" viewBox="0 0 76 38" overflow="visible">
     <!-- Two diners in chairs, with bent knees and feet beneath the table. -->
     <path d="M3 16v10h10M4 26v7m9-7v7m50-17v10H51m11 0v7m-11-7v7"/>
     <g fill="#e4cbaf"><circle cx="8" cy="11" r="3"/><circle cx="57" cy="10" r="3"/></g>

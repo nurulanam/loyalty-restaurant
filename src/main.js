@@ -109,6 +109,25 @@ function openInbox(){
   modal.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
 }
 function detail(i){const n=state.counts[i];sheet(`<img class="detailimg" src="/item-${i}.webp" alt=""><small>LOYALTY CARD / 0${i+1}</small><h2>${items[i][0]}</h2>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p><button class="qr" ${state.id?'':'disabled'}>Show my QR code</button>`);modal.querySelector('.qr').onclick=()=>{modal.close();pass()}}
+function prepareDiningRoom(stage){
+  const first=stage.querySelector('.dining-table');
+  const seats=[first,...['44%','70%'].map(x=>{
+    const table=first.cloneNode(true);table.setAttribute('x',x);stage.append(table);return table;
+  })];
+  let previous;
+  function assignTable(){
+    const available=seats.filter(table=>table!==previous);
+    previous=available[Math.floor(Math.random()*available.length)];
+    seats.forEach(table=>table.classList.toggle('receiving',table===previous));
+    stage.style.setProperty('--destination',previous.getAttribute('x'));
+  }
+  assignTable();
+  // Wider scenes get more travel time instead of making the server race across them.
+  stage.style.setProperty('--round',`${Math.max(18,stage.clientWidth/23)}s`);
+  stage.querySelector('.delivery-walk').addEventListener('animationiteration',e=>{
+    if(e.animationName==='walk-to-table')assignTable();
+  });
+}
 function render(){
  if(modal.open)modal.close();
  const dash=screen==='dashboard';
@@ -125,6 +144,7 @@ function render(){
  ${dash&&state.id&&totals.stamps===0?'<p class="empty-cards">Your cards are ready. Show your QR with your first eligible purchase to start collecting stamps.</p>':''}
  <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div><div class="refresh-row"><button id="refresh-wallet" ${loading?'disabled':''}>Refresh wallet</button><span role="status" id="refresh-status"></span></div></main>`;
  app.querySelector('.brand').onclick=restaurantDetails;
+ prepareDiningRoom(app.querySelector('.cafe-divider > svg'));
  updateDock();
  app.querySelector('[data-summary="ready"]')?.addEventListener('click',()=>visit('rewards','Reward ready'));
  app.querySelector('[data-summary="progress"]')?.addEventListener('click',()=>{
