@@ -100,3 +100,19 @@ body {
 @media (prefers-contrast: more), (forced-colors: active) {
   body { background-image: none; }
 }
+/* Paper-toned header dissolves into the page; the café sketch is decorative. */
+header { border-bottom: 0; background: linear-gradient(to bottom, #faf6eef5 0%, #f8f4ece8 66%, #f8f4ec99 100%); backdrop-filter: blur(8px); }
+.cafe-divider { display: flex; align-items: flex-end; gap: var(--s2); padding-inline: var(--page-gutter); color: #73604d; pointer-events: none; }
+.cafe-divider svg { flex: none; width: 100px; height: 25px; }
+.cafe-divider::before,.cafe-divider::after { content: ''; flex: 1; height: 1px; margin-bottom: 2px; background: linear-gradient(to right, transparent, #a98e697a); }
+.cafe-divider::after { transform: rotate(180deg); }
+.cafe-wave { transform-origin: 95px 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.quiet-motion) header .cafe-server { animation: serve-coffee 2.4s ease-in-out 1; }
+  html:not(.quiet-motion) header .cafe-wave { animation: cafe-greeting 2.4s ease-in-out 1; }
+  html:not(.quiet-motion) header:focus-within .cafe-wave { transform: rotate(12deg); }
+  html:not(.quiet-motion) .wallet-metrics button:active svg:last-child { transform: translateX(2px); }
+}
+@keyframes serve-coffee { 0%,100% { transform: translateX(0); } 45%,65% { transform: translateX(5px); } }
+@keyframes cafe-greeting { 0%,35%,100% { transform: rotate(0); } 50%,72% { transform: rotate(15deg); } 60% { transform: rotate(6deg); } }
+.wallet-metrics button svg:last-child { width: 18px; }
