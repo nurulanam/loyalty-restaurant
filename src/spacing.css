@@ -86,3 +86,18 @@ header .brand { min-width: 48px; min-height: 48px; justify-content: center; }
 @media (max-width: 46.875rem) {
   .dashboard .photo { height: clamp(144px, 40vw, 180px); }
 }
+/* A printed café-menu ground: bundled ink sketches over a warm paper wash. */
+body {
+  min-height: 100vh;
+  background-color: #f8f4ec;
+  background-image: url('/cafe-paper.svg'), linear-gradient(120deg, #f2e9d9 0%, #faf7ef 42%, #f3eee3 100%);
+  background-size: 360px 300px, cover;
+  background-repeat: repeat, no-repeat;
+  background-position: 12px 14px, center;
+}
+@media (max-width: 30rem) {
+  body { background-size: 308px 257px, cover; background-position: -20px 12px, center; }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  body { background-image: none; }
+}
