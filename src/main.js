@@ -7,7 +7,6 @@ import {cafeMenu} from './cafe-menu.mjs';
 import { mountOrdering,mountOrderPage,profileOrdersAction,showOrders,backOrder,orderSnapshot,restoreOrder } from './ordering';
 import { inboxMessage, recordDelivery } from './practice-alerts.mjs';
 import { greeting, dashboardActivity } from './greeting.mjs';
-import cafeSeparator from './cafe-separator.svg?raw';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 const feedback=registerPlugin('WalletFeedback');
 function pulse(event){if(Capacitor.getPlatform()==='android'&&localStorage.getItem('tableclub.pref.haptics')!=='off')feedback.pulse({event}).catch(()=>{});}
@@ -180,74 +179,8 @@ function detail(i){
   const n=state.counts[i];if(n>=6)return live?pass():rewardPopup(i,[],true);
   sheet(`<h2>${items[i][0]}</h2><img class="detailimg" src="${items[i][3]}" alt=""><small>LOYALTY CARD / 0${i+1}</small>${stamps(n,i)}<p>${cardMessage(n,items[i][0].toLowerCase(),live)}</p>`,'stamp-detail');
 }
-// Native document scrolling moves the scene; JS only pauses it once covered.
-function syncCafeVisibility(){
-  const root=document.documentElement;
-  root.classList.toggle('has-scrolled',window.scrollY > 1);
-  root.toggleAttribute('data-cafe-hidden',window.scrollY>=44);
-}
-window.addEventListener('scroll',syncCafeVisibility,{passive:true});
-syncCafeVisibility();
-function sizePickup(stage){
-  const logo=app.querySelector('.house-mark');
-  if(!stage || !logo)return;
-  // From the shoulder to just inside the lower edge, not to the logo center.
-  const reach=Math.max(14,stage.getBoundingClientRect().top+13-logo.getBoundingClientRect().bottom+2);
-  stage.style.setProperty('--arm-scale',reach/14);
-  stage.style.setProperty('--hand-offset',`${reach-14}px`);
-}
-window.addEventListener('resize',()=>sizePickup(app.querySelector('.cafe-divider > svg')));
-function prepareDiningRoom(stage){
-  sizePickup(stage);
-  const first=stage.querySelector('.dining-table');
-  const seats=[first,...['44%','70%'].map(x=>{
-    const table=first.cloneNode(true);table.setAttribute('x',x);stage.append(table);return table;
-  })];
-  // Paint the server in front of the tables throughout the delivery.
-  stage.append(stage.querySelector('.delivery-walk'));
-  const visitLimit=()=>1+Math.floor(Math.random()*2);
-  const remaining=new Map(seats.map(table=>[table,visitLimit()]));
-  function changeGuests(table){
-    const guests=[...table.querySelectorAll('.seat')];
-    if(Math.random()<.5)guests.reverse();
-    guests.forEach((seat,i)=>{
-      const distance=Math.ceil(window.innerWidth-seat.getBoundingClientRect().left+32);
-      // Match the waiter's mid-room pace (half a stage over 36% of a round).
-      const pace=Math.max(20,stage.clientWidth*.5/(round*.36));
-      const duration=distance/(pace*.32);
-      seat.style.setProperty('--exit-x',`${distance}px`);
-      seat.style.setProperty('--step-cycle',`${Math.max(.72,Math.min(1.3,28/pace))}s`);
-      seat.style.setProperty('--leave-delay',`${i*(1+Math.random())}s`);
-      seat.style.setProperty('--outing',`${duration}s`);
-      seat.classList.add('away');
-      const finish=e=>{
-        if(e.animationName!=='guest-trip')return;
-        seat.classList.remove('away');seat.removeEventListener('animationend',finish);
-      };
-      seat.addEventListener('animationend',finish);
-    });
-  }
-  let previous;
-  function assignTable(){
-    const available=seats.filter(table=>table!==previous&&!table.querySelector('.away'));
-    if(!available.length)return;
-    previous=available[Math.floor(Math.random()*available.length)];
-    seats.forEach(table=>table.classList.toggle('receiving',table===previous));
-    previous.dataset.caller=Math.random()<0.5?'left':'right';
-    stage.style.setProperty('--destination',previous.getAttribute('x'));
-  }
-  assignTable();
-  // Wider scenes get more travel time instead of making the server race across them.
-  const round=Math.max(15,stage.clientWidth/28);
-  stage.style.setProperty('--round',`${round}s`);
-  stage.querySelector('.delivery-walk').addEventListener('animationiteration',e=>{
-    if(e.animationName!=='walk-to-table')return;
-    const left=remaining.get(previous)-1;
-    if(!left)changeGuests(previous);
-    remaining.set(previous,left||visitLimit());
-    assignTable();
-  });
-}
+function syncHeader(){document.documentElement.classList.toggle('has-scrolled',window.scrollY>1)}
+window.addEventListener('scroll',syncHeader,{passive:true});syncHeader();
 function render(keepDialog=false){
  if(modal.open&&!keepDialog)modal.close();
  const dash=screen==='dashboard';
@@ -255,7 +188,7 @@ function render(keepDialog=false){
  const totals=score(state.counts);
  const ready=state.counts.filter(n=>n>=6).length;
  const pending=loading&&!state.id;
- app.innerHTML=`<div class="wallet-surface"><header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="My profile" ${screen==='profile'?'aria-current="page"':''}>${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><span class="cafe-divider" aria-hidden="true">${cafeSeparator}</span>
+ app.innerHTML=`<div class="wallet-surface"><header><div><button class="brand" aria-label="About Table Club restaurant" aria-haspopup="dialog"><img class="house-mark" src="/table-club.webp" alt=""><span class="wordmark">Table Club</span></button><div class="tools"><button class="inbox" aria-label="${bellLabel()}">${bellContent()}</button><button class="profile" aria-label="My profile" ${screen==='profile'?'aria-current="page"':''}>${I('user-round')}</button></div></div><span class="pull-cue" role="img" aria-label="Refreshing wallet" ${refreshing?'data-spinning':'hidden'}><i></i></span></header><div class="cafe-banner"><img src="/cafe-scene.webp" alt="" width="1200" height="670"></div>
  ${screen==='order'?'<main class="commerce-page"></main>':screen==='profile'?profilePage(totals):`<main class="${dash?'dashboard':'rewards'}">${dash?`<h1>${greeting()}</h1>`:'<div class="rewards-heading"><h1>My rewards</h1><button class="policy-help" aria-label="View redemption policy" aria-haspopup="dialog"><span aria-hidden="true">?</span></button></div>'}${activity?`<button class="intro activity-link">${activity.text} ${I('arrow-right')}</button>`:''}
  ${!state.id&&!pending?'<div class="status"><div><strong>We couldn’t load your stamps</strong><br>You can still browse the menu. Check your connection and try again.</div><button id="retry">Reload wallet</button></div>':''}
  ${pending?'<p role="status">Loading your stamps…</p>':''}
@@ -266,7 +199,6 @@ function render(keepDialog=false){
  <div class="grid" aria-busy="${pending}">${!dash&&pending?'<div class="placeholder" aria-hidden="true"></div>':!dash&&!state.id?'<p>Reconnect to see rewards.</p>':cards()}</div>${!dash?rewardsJournal():''}</main>`}</div>`;
  mountOrdering(app.querySelector('.cafe-order'),visit);
  app.querySelector('.brand').onclick=restaurantDetails;
- prepareDiningRoom(app.querySelector('.cafe-divider > svg'));
  updateDock();
  app.querySelector('.inbox').onclick=openInbox;
  app.querySelector('.activity-link')?.addEventListener('click',()=>{
