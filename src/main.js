@@ -59,7 +59,7 @@ function profilePage(totals){
     <section class="member-identity"><span class="member-avatar" aria-hidden="true">${I('user-round')}</span><div class="member-copy"><small>TABLE CLUB MEMBERSHIP</small><h2>${live?'Café Member':'Guest Member'}</h2>${shortId?`<button class="copy-member" data-copy aria-label="Copy member ID">Member ID: ${shortId} <span aria-hidden="true">⧉</span></button><span role="status" class="copy-status"></span>`:'<p>Wallet offline</p>'}</div></section>
     <div class="profile-actions">${profileOrdersAction(I('tickets'))}<button type="button" data-settings aria-haspopup="dialog">${I('settings')} Settings</button></div>
     <div class="member-stats profile-links"><button data-profile-stamps><strong>${state.id?totals.stamps:'—'} ${I('stamp')}</strong><span>Stamp balance</span><span class="member-meter" aria-hidden="true"><i style="width:${progress/6*100}%"></i></span><span class="stat-link">View stamp cards →</span></button><button data-profile-rewards><strong>${state.id?totals.rewards:'—'} ${I('gift')}</strong><span>Rewards ready</span><span class="stat-link">View rewards →</span></button></div>
-    <section class="profile-stamp-guide"><h2>How stamps work</h2><ol class="profile-steps">${[['coffee','Buy items'],['stamp','Collect 6 stamps'],['gift','Get 1 free reward']].map(([icon,text],n)=>`<li><span class="step-mark" aria-hidden="true">${I(icon)}<b>${n+1}</b></span><span>${text}</span></li>`).join('')}</ol><p>Each paid item earns a stamp. Collect six stamps for the same item to get one free. Claim within three days.</p></section></main>`;
+    <section class="profile-stamp-guide"><h2>How stamps work</h2><ol class="profile-steps">${[['coffee','Buy items'],['stamp','Collect 6 stamps'],['gift','Get 1 free reward']].map(([icon,text])=>`<li><span class="step-mark" aria-hidden="true">${I(icon)}</span><span>${text}</span></li>`).join('')}</ol><p>Each paid item earns a stamp. Collect six stamps for the same item to get one free. Claim within three days.</p></section></main>`;
 }
 function showPreferences(){
   panel('Preferences','MY PROFILE / SETTINGS',`<p>Changes are saved on this device.</p>
@@ -101,7 +101,7 @@ function updateDock(){
 }
 // Local practice messages only; never imply a real offer or credit a balance.
 const inboxKey='tableclub.practice.delivered.v1';
-let inbox=[];
+let inbox=[],inboxLimit=10;
 if(!live){try{inbox=JSON.parse(localStorage.getItem(inboxKey)||'[]').filter(e=>inboxMessage(e.id))}catch{inbox=[]}}
 function unreadCount(){return inbox.filter(e=>!e.read).length}
 function bellContent(){return I('bell')+(!enabled('hideBadge')&&unreadCount()?`<b aria-hidden="true">${unreadCount()}</b>`:'')}
@@ -114,22 +114,24 @@ function saveInbox(){
 function paintInbox(){
   const list=modal.querySelector('#inbox-list');
   if(!list)return;
-  list.innerHTML=inbox.length?inbox.map(({id})=>{
+  list.innerHTML=inbox.length?inbox.slice(0,inboxLimit).map(({id})=>{
     const reward=id===102;
     const content=`<i aria-hidden="true">${I(reward?'gift':'ticket')}</i><div><h3>${reward?'Iced Matcha reward':'Coffee & croissant'}</h3><p>${reward?'View your reward card':'Today’s café pairing'}</p></div>`;
-    return reward?`<button type="button" class="inbox-entry" id="see-reward">${content}${I('chevron-right')}</button>`:`<article class="inbox-entry">${content}</article>`;
+    return reward?`<button type="button" class="inbox-entry" data-see-reward>${content}${I('chevron-right')}</button>`:`<article class="inbox-entry">${content}</article>`;
   }).join(''):'<p>No notifications yet.</p>';
-  list.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
+  if(inbox.length>inboxLimit)list.insertAdjacentHTML('beforeend','<button class="bag-link journal-more" data-older>Load previous notifications</button>');
+  list.onclick=e=>{if(e.target.closest('[data-see-reward]'))visit('rewards','Reward ready');else if(e.target.closest('[data-older]')){const first=inboxLimit;inboxLimit+=10;paintInbox();const row=list.children[first];row.tabIndex=-1;row.focus({preventScroll:true})}};
 }
 function openInbox(){
+  inboxLimit=10;
   if(modal.open)modal.close();
   panel('Notifications','THE REGULARS CLUB / INBOX',`<div id="inbox-list" aria-live="polite"></div>`);
   inbox=inbox.map(e=>({...e,read:true}));saveInbox();paintInbox();
 }
-function receiveAlert(id,fresh){
+function receiveAlert(id,fresh,key){
   if(!inboxMessage(id))return false;
   const reading=modal.open&&!!modal.querySelector('#inbox-list');
-  const next=recordDelivery(inbox,id,fresh,reading);
+  const next=recordDelivery(inbox,id,fresh,reading,key);
   if(next!==inbox){inbox=next;saveInbox();if(reading)paintInbox()}
   return true;
 }

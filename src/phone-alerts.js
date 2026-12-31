@@ -17,14 +17,14 @@ export async function schedulePracticeAlerts(openedAt) {
 // on resume as well as listening for new deliveries while the app is running.
 export async function observePracticeAlerts(onDelivery,onTap){
   if(!androidAlerts || import.meta.env.MODE!=='usb')return;
-  await LocalNotifications.addListener('localNotificationReceived',n=>onDelivery(n?.id,true));
+  await LocalNotifications.addListener('localNotificationReceived',n=>onDelivery(n?.id,true,n?.extra?.deliveryKey));
   await LocalNotifications.addListener('localNotificationActionPerformed',event=>{
-    if(onDelivery(event.notification?.id,false))onTap();
+    if(onDelivery(event.notification?.id,false,event.notification?.extra?.deliveryKey))onTap();
   });
   const sync=async()=>{
     if(document.hidden)return;
     const {notifications}=await LocalNotifications.getDeliveredNotifications();
-    for(const n of notifications)onDelivery(n.id,false);
+    for(const n of notifications)onDelivery(n.id,false,n.extra?.deliveryKey);
   };
   document.addEventListener('visibilitychange',()=>sync().catch(()=>{}));
   await sync();

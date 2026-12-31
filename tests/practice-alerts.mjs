@@ -12,6 +12,7 @@ test('inbox tracks deliveries, keeps read status on resume and updates an open i
   const offer=recordDelivery([],101,true,false);assert.deepEqual(offer,[{id:101,read:false}]);
   const read=[{id:101,read:true}];assert.equal(recordDelivery(read,101,false,false),read);
   assert.deepEqual(recordDelivery(read,102,true,true),[{id:102,read:true},...read]);
-  assert.deepEqual(recordDelivery(read,101,true,false),offer);
+  assert.deepEqual(recordDelivery(read,101,true,false),[...offer,...read]);
   assert.equal(recordDelivery(read,999,true,false),read);
 });
+test('distinct launches accumulate history without duplicating the same delivery',()=>{let entries=[];for(let i=0;i<12;i++)entries=recordDelivery(entries,101,true,false,`101:${i}`);assert.equal(entries.length,12);assert.equal(entries[0].key,'101:11');assert.equal(recordDelivery(entries,101,false,false,'101:11'),entries)});
