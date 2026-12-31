@@ -280,3 +280,4 @@ dialog.stamp-detail[open]{display:grid;grid-template-columns:minmax(0,1fr) auto;
 dialog.inbox-sheet[open]{display:flex;flex-direction:column;overflow:hidden}.inbox-sheet .pass-grip,.inbox-sheet .inbox-heading{flex:none}.inbox-sheet .inbox-heading{padding:4px 68px 10px 20px;border-bottom:1px solid #d9dfd2}.inbox-sheet .close{z-index:1}.inbox-sheet #inbox-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px max(16px,env(safe-area-inset-bottom))}
 
 .cafe-banner{background:#faf0dd}.cafe-banner img{display:block;width:100%;height:clamp(120px,40vw,210px);object-fit:contain}
+.empty-cafe{--round:12s;--destination:52%;display:block;width:min(100%,290px);margin:4px auto 14px;padding:8px 16px 0;box-sizing:border-box;color:#73604d;pointer-events:none}.empty-cafe>svg{display:block;width:100%;height:38px;overflow:visible}.empty-orders{text-align:center}
