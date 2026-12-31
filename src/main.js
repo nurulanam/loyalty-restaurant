@@ -115,14 +115,15 @@ function paintInbox(){
   const list=modal.querySelector('#inbox-list');
   if(!list)return;
   list.innerHTML=inbox.length?inbox.map(({id})=>{
-    const {title,body}=inboxMessage(id);
-    return `<article class="message"><i>${I(id===102?'gift':'ticket')}</i><div><h3>${title}</h3><p>${body}</p>${id===102?'<button class="qr" id="see-reward">View reward</button>':''}</div></article>`;
+    const reward=id===102;
+    const content=`<i aria-hidden="true">${I(reward?'gift':'ticket')}</i><div><h3>${reward?'Iced Matcha reward':'Coffee & croissant'}</h3><p>${reward?'View your reward card':'Today’s café pairing'}</p></div>`;
+    return reward?`<button type="button" class="inbox-entry" id="see-reward">${content}${I('chevron-right')}</button>`:`<article class="inbox-entry">${content}</article>`;
   }).join(''):'<p>No notifications yet.</p>';
   list.querySelector('#see-reward')?.addEventListener('click',()=>visit('rewards','Reward ready'));
 }
 function openInbox(){
   if(modal.open)modal.close();
-  panel('Notifications','THE REGULARS CLUB / INBOX',`<div id="inbox-list" aria-live="polite"></div>${androidAlerts&&import.meta.env.MODE==='usb'?'<p>Café alerts appear here when delivered. They don’t change your real balance.</p>':''}`);
+  panel('Notifications','THE REGULARS CLUB / INBOX',`<div id="inbox-list" aria-live="polite"></div>`);
   inbox=inbox.map(e=>({...e,read:true}));saveInbox();paintInbox();
 }
 function receiveAlert(id,fresh){
