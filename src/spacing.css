@@ -243,7 +243,7 @@ main .card h3 { font-size: var(--item-title); line-height: 1.25; letter-spacing:
 .dashboard .filters b { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.25rem; padding: 0 .25rem; flex: none; font-size: .75rem; font-variant-numeric: tabular-nums; }
 
 /* Restore the feathered edge whenever the page returns to the top. */
-html:not(.has-scrolled) header::before { inset-block-end:-14px; background:linear-gradient(#faf6efd9 8%,#faf6ef95 66%,transparent); box-shadow:none; }
+html:not(.has-scrolled) header::before { inset-block-end:-14px; background:transparent; box-shadow:none; }
 /* Keep the document anchored while any native dialog is open; long sheets
    retain their own scroll area without passing gestures to the wallet. */
 html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
@@ -282,7 +282,9 @@ dialog.inbox-sheet[open]{display:flex;flex-direction:column;overflow:hidden}.inb
 /* Layer the artwork beneath the sticky controls instead of stacking two rows. */
 .cafe-banner{position:relative;isolation:isolate;display:grid;place-items:end center;grid-template-rows:minmax(0,1fr);width:100%;height:clamp(126px,30vw,160px);margin-block-start:-65px;mask-image:linear-gradient(to bottom,#000 66%,#000d 80%,transparent 100%);background:#faf0dd;border-radius:0;overflow:hidden;pointer-events:none}
 .cafe-banner::before{content:'';position:absolute;inset:0;z-index:-1;background:url('/cafeteria-interior.svg') center bottom/auto 100% repeat-x;opacity:.28}
-.cafe-banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 76%}
+.cafe-banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
 .empty-cafe{--round:12s;--destination:52%;display:block;width:min(100%,290px);margin:4px auto 14px;padding:8px 16px 0;box-sizing:border-box;color:#73604d;pointer-events:none}.empty-cafe>svg{display:block;width:100%;height:38px;overflow:visible}.empty-orders{text-align:center}
 
 .dashboard{padding-top:12px}.dashboard .wallet-summary{margin-top:0}.dashboard h1{margin-block:0;line-height:1.08}.dashboard .activity-link{display:flex;align-items:center;gap:5px;padding:0;line-height:1.2;min-height:44px}.dashboard .activity-link svg{flex:none;margin-top:2px}
+
+html:not(.has-scrolled) header .wordmark{background:#fff9edef;border-radius:8px;padding:2px 5px}
