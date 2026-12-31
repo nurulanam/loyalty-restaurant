@@ -103,7 +103,8 @@ function updateDock(){
 }
 // Local practice messages only; never imply a real offer or credit a balance.
 const inboxKey='tableclub.practice.delivered.v1';
-let inbox=[],inboxLimit=10;
+const inboxPageSize=8;
+let inbox=[],inboxLimit=inboxPageSize;
 if(!live){try{inbox=JSON.parse(localStorage.getItem(inboxKey)||'[]').filter(e=>inboxMessage(e.id))}catch{inbox=[]}}
 function unreadCount(){return inbox.filter(e=>!e.read).length}
 function bellContent(){return I('bell')+(!enabled('hideBadge')&&unreadCount()?`<b aria-hidden="true">${unreadCount()}</b>`:'')}
@@ -122,12 +123,13 @@ function paintInbox(){
     return reward?`<button type="button" class="inbox-entry" data-see-reward>${content}${I('chevron-right')}</button>`:`<article class="inbox-entry">${content}</article>`;
   }).join(''):'<p>No notifications yet.</p>';
   if(inbox.length>inboxLimit)list.insertAdjacentHTML('beforeend','<button class="bag-link journal-more" data-older>Load previous notifications</button>');
-  list.onclick=e=>{if(e.target.closest('[data-see-reward]'))visit('rewards','Reward ready');else if(e.target.closest('[data-older]')){const first=inboxLimit;inboxLimit+=10;paintInbox();const row=list.children[first];row.tabIndex=-1;row.focus({preventScroll:true})}};
+  list.onclick=e=>{if(e.target.closest('[data-see-reward]'))visit('rewards','Reward ready');else if(e.target.closest('[data-older]')){const first=inboxLimit;inboxLimit+=inboxPageSize;paintInbox();const row=list.children[first];row.tabIndex=-1;row.focus({preventScroll:true})}};
 }
 function openInbox(){
-  inboxLimit=10;
+  inboxLimit=inboxPageSize;
   if(modal.open)modal.close();
-  panel('Notifications','THE REGULARS CLUB / INBOX',`<div id="inbox-list" aria-live="polite"></div>`);
+  sheet(`<div class="pass-grip" aria-hidden="true"></div><div class="panel-body inbox-heading"><small>THE REGULARS CLUB / INBOX</small><h2>Notifications</h2></div><div id="inbox-list" aria-live="polite"></div>`, 'pass-sheet inbox-sheet');
+  bindGrip();
   inbox=inbox.map(e=>({...e,read:true}));saveInbox();paintInbox();
 }
 function receiveAlert(id,fresh,key){
