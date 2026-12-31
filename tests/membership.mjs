@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {membership} from '../src/membership.mjs';
+test('order milestones and progress use completed orders, including an empty wallet',()=>{for(const [count,tier,remaining] of [[0,'New member',1],[1,'Bronze',9],[9,'Bronze',1],[10,'Silver',15],[24,'Silver',1],[25,'Gold',0],[30,'Gold',0]]){const m=membership(count);assert.equal(m.tier,tier);assert.equal(m.remaining,remaining);assert.ok(m.value<=m.goal)}assert.equal(membership(undefined),null)});
