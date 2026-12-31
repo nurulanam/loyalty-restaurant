@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110" fill="#fff3d4" opacity=".12">
+  <!-- A single café counter silhouette, knocked out of a flat tint. -->
+  <path d="M27 22h107l12 22H15zm-12 25h131v5a9 9 0 0 1-17 4 9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-24-4zM21 62h6v30h-6zm114 0h6v30h-6zM15 95h131v8H15z"/>
+  <path fill-rule="evenodd" d="M45 70h30v2h5a7 7 0 0 1 0 14h-8a13 13 0 0 1-24-6zm30 6-1 6h6a3 3 0 0 0 0-6zM40 89h43l-4 3H44zM93 84h30v8H93zm2-3a13 13 0 0 1 26 0z"/>
+</svg>
